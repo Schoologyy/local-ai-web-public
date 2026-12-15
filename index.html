@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Run GGUF language models privately in your browser."
+    />
+    <meta name="theme-color" content="#f5f4ef" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Local Studio — private AI, on your device</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Local Studio home">
+          <span class="brand-mark" aria-hidden="true">L</span>
+          <span>local<span class="brand-light">studio</span></span>
+        </a>
+        <div class="privacy-pill">
+          <span class="privacy-dot"></span>
+          Runs on your device
+        </div>
+      </header>
+
+      <main>
+        <section class="intro">
+          <div class="eyebrow"><span></span> YOUR PRIVATE AI WORKSPACE</div>
+          <h1>Bring your model.<br /><span>Keep it yours.</span></h1>
+          <p>
+            Load a GGUF file and chat with it right here. Your model and
+            messages stay on this device.
+          </p>
+        </section>
+
+        <section class="workspace" aria-label="Local model workspace">
+          <aside class="model-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">01 / MODEL</span>
+                <h2>Your model</h2>
+              </div>
+              <span class="model-icon" aria-hidden="true">✳</span>
+            </div>
+
+            <input id="model-file" type="file" accept=".gguf" hidden />
+            <button id="drop-zone" class="drop-zone" type="button">
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" />
+                </svg>
+              </span>
+              <strong>Choose a GGUF model</strong>
+              <span>or drop your file here</span>
+              <span class="file-note">.gguf files · stays on this device</span>
+            </button>
+
+            <div id="selected-model" class="selected-model" hidden>
+              <span class="file-type" aria-hidden="true">GGUF</span>
+              <span class="file-details">
+                <strong id="model-name"></strong>
+                <span id="model-size"></span>
+              </span>
+              <button id="remove-model" class="icon-button" type="button" aria-label="Remove selected model">×</button>
+            </div>
+
+            <div class="runtime-card">
+              <div class="runtime-topline">
+                <span class="runtime-dot" id="runtime-dot"></span>
+                <span id="runtime-label">Checking browser support…</span>
+              </div>
+              <p id="runtime-detail">WebGPU acceleration will be used when available.</p>
+            </div>
+
+            <button id="load-button" class="primary-button" type="button" disabled>
+              Load model <span aria-hidden="true">↗</span>
+            </button>
+            <div id="load-progress" class="progress-wrap" hidden>
+              <div class="progress-heading">
+                <span id="load-status">Preparing model…</span>
+                <span id="load-percent">—</span>
+              </div>
+              <div class="progress-track"><span id="progress-bar"></span></div>
+            </div>
+
+            <div class="model-tip">
+              <span aria-hidden="true">↗</span>
+              <p>
+                Your screenshot includes a <b>.gguf</b> model, which is the
+                file you need. The <b>.bat</b> and <b>.exe</b> files are not
+                needed here and will never be run by this site.
+              </p>
+            </div>
+          </aside>
+
+          <section class="chat-panel" aria-label="Chat with your model">
+            <div class="chat-header">
+              <div>
+                <span class="section-kicker">02 / CHAT</span>
+                <h2>Conversation</h2>
+              </div>
+              <button id="clear-chat" class="clear-button" type="button" disabled>
+                Clear chat
+              </button>
+            </div>
+
+            <div id="chat-feed" class="chat-feed" aria-live="polite">
+              <div id="empty-state" class="empty-state">
+                <div class="sparkle" aria-hidden="true">✳</div>
+                <h3>A little room for big ideas.</h3>
+                <p>Load a model to start a private conversation.</p>
+                <div class="example-prompt">
+                  <span>TRY ASKING</span>
+                  <button class="prompt-suggestion" type="button" disabled>
+                    “What can you help me with?”
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <form id="chat-form" class="chat-composer">
+              <label class="sr-only" for="chat-input">Message your model</label>
+              <textarea
+                id="chat-input"
+                rows="1"
+                placeholder="Load a model to begin…"
+                disabled
+              ></textarea>
+              <button id="send-button" type="submit" aria-label="Send message" disabled>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 12h14m-6-6 6 6-6 6" />
+                </svg>
+              </button>
+              <div class="composer-note">
+                <span>↳</span> Private by design <i></i> Model runs locally
+              </div>
+            </form>
+          </section>
+        </section>
+
+        <footer class="page-footer">
+          <span>LOCAL STUDIO <span class="footer-separator">/</span> PRIVATE AI</span>
+          <span>Your model and messages stay in your browser.</span>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
