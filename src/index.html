@@ -81,6 +81,14 @@
               <p id="runtime-detail">WebGPU acceleration will be used when available.</p>
             </div>
 
+            <div class="speed-card" aria-live="off">
+              <div>
+                <span class="speed-label">GENERATION SPEED</span>
+                <span id="speed-status" class="speed-status" role="status" aria-live="polite">Waiting for chat</span>
+              </div>
+              <strong><span id="tokens-per-second">—</span><small>tok/s</small></strong>
+            </div>
+
             <button id="load-button" class="primary-button" type="button" disabled>
               Load model <span aria-hidden="true">↗</span>
             </button>

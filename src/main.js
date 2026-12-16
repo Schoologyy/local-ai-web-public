@@ -16,6 +16,8 @@ const elements = {
   runtimeDot: document.querySelector('#runtime-dot'),
   runtimeLabel: document.querySelector('#runtime-label'),
   runtimeDetail: document.querySelector('#runtime-detail'),
+  tokensPerSecond: document.querySelector('#tokens-per-second'),
+  speedStatus: document.querySelector('#speed-status'),
   chatFeed: document.querySelector('#chat-feed'),
   emptyState: document.querySelector('#empty-state'),
   chatForm: document.querySelector('#chat-form'),
@@ -180,6 +182,17 @@ async function sendMessage(event) {
   conversation.push(assistantMessage);
   let pendingText = '';
   let renderFrame = 0;
+  let generatedChunks = 0;
+  let firstTokenAt = 0;
+  let speedTimer = 0;
+
+  function updateSpeed(isFinal = false) {
+    if (!firstTokenAt) return;
+    const elapsedSeconds = (performance.now() - firstTokenAt) / 1000;
+    if (elapsedSeconds <= 0) return;
+    elements.tokensPerSecond.textContent = (generatedChunks / elapsedSeconds).toFixed(1);
+    elements.speedStatus.textContent = isFinal ? 'Last response · estimate' : 'Generating · estimate';
+  }
 
   function flushResponse() {
     if (pendingText) {
@@ -200,6 +213,13 @@ async function sendMessage(event) {
     for await (const chunk of stream) {
       const token = chunk.choices?.[0]?.delta?.content;
       if (typeof token === 'string') {
+        if (!firstTokenAt) {
+          firstTokenAt = performance.now();
+          elements.speedStatus.textContent = 'Generating · estimate';
+          speedTimer = window.setInterval(updateSpeed, 250);
+        }
+        generatedChunks += 1;
+        updateSpeed();
         assistantMessage.content += token;
         pendingText += token;
         if (!renderFrame) {
@@ -209,6 +229,7 @@ async function sendMessage(event) {
     }
     if (renderFrame) cancelAnimationFrame(renderFrame);
     flushResponse();
+    updateSpeed(true);
   } catch (error) {
     console.error('Local generation failed.', error);
     if (renderFrame) cancelAnimationFrame(renderFrame);
@@ -218,6 +239,7 @@ async function sendMessage(event) {
     responseElement.parentElement.remove();
     setError(error instanceof Error ? error.message : 'Generation failed. Try a shorter prompt.');
   } finally {
+    if (speedTimer) window.clearInterval(speedTimer);
     isGenerating = false;
     elements.chatInput.disabled = false;
     elements.chatInput.focus();

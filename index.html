@@ -10,8 +10,8 @@
     <meta name="theme-color" content="#f5f4ef" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <title>Local Studio — private AI, on your device</title>
-    <script type="module" crossorigin src="./assets/index-BXlIcUHR.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BOKX_Cjk.css">
+    <script type="module" crossorigin src="./assets/index-LkMYuUW_.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D_hSQ3R0.css">
   </head>
   <body>
     <div class="app-shell">
@@ -81,6 +81,14 @@
                 <span id="runtime-label">Checking browser support…</span>
               </div>
               <p id="runtime-detail">WebGPU acceleration will be used when available.</p>
+            </div>
+
+            <div class="speed-card" aria-live="off">
+              <div>
+                <span class="speed-label">GENERATION SPEED</span>
+                <span id="speed-status" class="speed-status" role="status" aria-live="polite">Waiting for chat</span>
+              </div>
+              <strong><span id="tokens-per-second">—</span><small>tok/s</small></strong>
             </div>
 
             <button id="load-button" class="primary-button" type="button" disabled>
