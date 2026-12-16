@@ -1,11 +1,22 @@
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
+const projectRoot = fileURLToPath(new URL('.', import.meta.url));
+const sourceRoot = resolve(projectRoot, 'src');
+
 export default defineConfig({
-  root: 'src',
-  publicDir: '../public',
+  root: sourceRoot,
+  publicDir: resolve(projectRoot, 'public'),
   base: './',
   build: {
-    outDir: '../dist',
+    outDir: resolve(projectRoot, 'dist'),
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: resolve(sourceRoot, 'index.html'),
+        models: resolve(sourceRoot, 'models.html'),
+      },
+    },
   },
 });

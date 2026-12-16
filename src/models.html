@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Browse downloadable GGUF language models for private, on-device AI."
+    />
+    <meta name="theme-color" content="#f5f4ef" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>Browse GGUF models — Local Studio</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Local Studio home">
+          <span class="brand-mark" aria-hidden="true">L</span>
+          <span>local<span class="brand-light">studio</span></span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a class="site-nav-link" href="./">Chat</a>
+          <a class="site-nav-link active" href="./models.html" aria-current="page">Models</a>
+        </nav>
+        <div class="privacy-pill">
+          <span class="privacy-dot"></span>
+          Runs on your device
+        </div>
+      </header>
+
+      <main class="models-main">
+        <section class="intro models-intro">
+          <div class="eyebrow"><span></span> FIND YOUR NEXT MODEL</div>
+          <h1>Small files.<br /><span>Big ideas.</span></h1>
+          <p>
+            Browse GGUF models, narrow the list to fit your device, then
+            download one and load it in Local Studio.
+          </p>
+        </section>
+
+        <section class="catalog" aria-label="Model catalog">
+          <div class="catalog-heading">
+            <div>
+              <span class="section-kicker">ON-DEVICE MODEL LIBRARY</span>
+              <h2>Find a model</h2>
+            </div>
+            <span class="result-count" id="result-count" aria-live="polite"></span>
+          </div>
+
+          <div class="filter-panel">
+            <label class="search-control">
+              <span class="sr-only">Search models</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                <path d="m16 16 4 4"></path>
+              </svg>
+              <input id="model-search" type="search" placeholder="Search models or tasks…" autocomplete="off" />
+            </label>
+            <label class="filter-control">
+              <span>MODEL FAMILY</span>
+              <select id="family-filter">
+                <option value="all">All families</option>
+                <option value="qwen">Qwen</option>
+                <option value="llama">Llama</option>
+                <option value="gemma">Gemma</option>
+                <option value="phi">Phi</option>
+              </select>
+            </label>
+            <label class="filter-control">
+              <span>DOWNLOAD SIZE</span>
+              <select id="size-filter">
+                <option value="all">Any size</option>
+                <option value="small">Under 1 GB</option>
+                <option value="medium">1–2 GB</option>
+                <option value="large">Over 2 GB</option>
+              </select>
+            </label>
+            <label class="filter-control">
+              <span>BEST FOR</span>
+              <select id="task-filter">
+                <option value="all">Any task</option>
+                <option value="general">Everyday chat</option>
+                <option value="reasoning">Reasoning</option>
+                <option value="coding">Coding</option>
+              </select>
+            </label>
+            <button id="reset-filters" class="reset-filters" type="button">Reset</button>
+          </div>
+
+          <p class="catalog-note">
+            Sizes are approximate Q4_K_M downloads. The model pages also offer
+            other quantizations; choose Q4_K_M for a good size/quality balance.
+            Leave extra RAM free for the browser and context.
+          </p>
+
+          <div class="model-grid" id="model-grid">
+            <article class="model-card" data-name="Qwen3 0.6B" data-family="qwen" data-size="small" data-task="general" data-search="qwen qwen3 0.6b lightweight everyday chat instruction multilingual">
+              <div class="model-card-top">
+                <span class="model-family family-qwen">QWEN</span>
+                <span class="size-badge">~0.5 GB · Q4</span>
+              </div>
+              <h3>Qwen3 0.6B</h3>
+              <p class="model-description">A tiny, quick starter for simple questions and everyday chat.</p>
+              <div class="model-tags"><span>Lightweight</span><span>General chat</span></div>
+              <a class="download-link" href="https://huggingface.co/bartowski/Qwen3-0.6B-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Qwen3 1.7B" data-family="qwen" data-size="medium" data-task="general" data-search="qwen qwen3 1.7b everyday chat instruction multilingual">
+              <div class="model-card-top">
+                <span class="model-family family-qwen">QWEN</span>
+                <span class="size-badge">~1.2 GB · Q4</span>
+              </div>
+              <h3>Qwen3 1.7B</h3>
+              <p class="model-description">A compact general-purpose model with a useful quality-to-size balance.</p>
+              <div class="model-tags"><span>Everyday chat</span><span>Multilingual</span></div>
+              <a class="download-link" href="https://huggingface.co/bartowski/Qwen3-1.7B-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Qwen3 4B Thinking 2507" data-family="qwen" data-size="large" data-task="reasoning" data-search="qwen qwen3 4b thinking 2507 reasoning hard questions">
+              <div class="model-card-top">
+                <span class="model-family family-qwen">QWEN</span>
+                <span class="size-badge">~2.5 GB · Q4</span>
+              </div>
+              <h3>Qwen3 4B Thinking</h3>
+              <p class="model-description">A reasoning-focused option for harder, multi-step questions.</p>
+              <div class="model-tags"><span>Reasoning</span><span>More capable</span></div>
+              <a class="download-link" href="https://huggingface.co/bartowski/Qwen3-4B-Thinking-2507-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Llama 3.2 1B Instruct" data-family="llama" data-size="small" data-task="general" data-search="meta llama 3.2 1b instruct lightweight everyday assistant chat">
+              <div class="model-card-top">
+                <span class="model-family family-llama">LLAMA</span>
+                <span class="size-badge">~0.8 GB · Q4</span>
+              </div>
+              <h3>Llama 3.2 1B Instruct</h3>
+              <p class="model-description">A small instruction-following assistant for quick, everyday tasks.</p>
+              <div class="model-tags"><span>Lightweight</span><span>General chat</span></div>
+              <a class="download-link" href="https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Gemma 3 1B IT" data-family="gemma" data-size="small" data-task="general" data-search="google gemma 3 1b it instruction tuned chat lightweight">
+              <div class="model-card-top">
+                <span class="model-family family-gemma">GEMMA</span>
+                <span class="size-badge">~0.8 GB · Q4</span>
+              </div>
+              <h3>Gemma 3 1B IT</h3>
+              <p class="model-description">A lightweight instruction-tuned model for chat and summaries.</p>
+              <div class="model-tags"><span>Summaries</span><span>General chat</span></div>
+              <a class="download-link" href="https://huggingface.co/bartowski/gemma-3-1b-it-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Phi 4 Mini Instruct" data-family="phi" data-size="large" data-task="coding" data-search="microsoft phi 4 mini instruct coding reasoning">
+              <div class="model-card-top">
+                <span class="model-family family-phi">PHI</span>
+                <span class="size-badge">~2.5 GB · Q4</span>
+              </div>
+              <h3>Phi-4 Mini Instruct</h3>
+              <p class="model-description">A compact model suited to coding help and structured instructions.</p>
+              <div class="model-tags"><span>Coding</span><span>Instructions</span></div>
+              <a class="download-link" href="https://huggingface.co/bartowski/Phi-4-mini-instruct-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+          </div>
+
+          <div id="no-results" class="no-results" hidden>
+            <span aria-hidden="true">⌕</span>
+            <h3>No matching models</h3>
+            <p>Try changing a filter or search term.</p>
+          </div>
+        </section>
+
+        <section class="download-help">
+          <span class="help-icon" aria-hidden="true">i</span>
+          <p>
+            <strong>How to use a download</strong>
+            Open a model link, choose a <code>.gguf</code> file (Q4_K_M is a
+            good starting point), and download it. Return to <a href="./">Chat</a>
+            and use <b>Browse files</b> to load the downloaded model. These
+            files are hosted by Hugging Face; model licenses and downloads are
+            subject to their authors’ terms.
+          </p>
+        </section>
+
+        <footer class="page-footer">
+          <span>LOCAL STUDIO <span class="footer-separator">/</span> GGUF LIBRARY</span>
+          <span>Model files download from their Hugging Face hosts.</span>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="./models.js"></script>
+  </body>
+</html>
