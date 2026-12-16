@@ -85,6 +85,24 @@
               <p id="runtime-detail">WebGPU acceleration will be used when available.</p>
             </div>
 
+            <fieldset id="startup-options" class="startup-options">
+              <legend class="section-kicker">STARTUP MODE</legend>
+              <label class="startup-choice">
+                <input type="radio" name="startup-mode" value="fast-load" />
+                <span class="startup-choice-copy">
+                  <strong>Faster loading</strong>
+                  <small>Skip warmup; first reply may take longer.</small>
+                </span>
+              </label>
+              <label class="startup-choice">
+                <input type="radio" name="startup-mode" value="fast-reply" checked />
+                <span class="startup-choice-copy">
+                  <strong>Faster first reply</strong>
+                  <small>Warm up while loading; first reply sooner.</small>
+                </span>
+              </label>
+            </fieldset>
+
             <div class="speed-card" aria-live="off">
               <div>
                 <span class="speed-label">GENERATION SPEED</span>

@@ -16,6 +16,7 @@ const elements = {
   runtimeDot: document.querySelector('#runtime-dot'),
   runtimeLabel: document.querySelector('#runtime-label'),
   runtimeDetail: document.querySelector('#runtime-detail'),
+  startupOptions: document.querySelector('#startup-options'),
   tokensPerSecond: document.querySelector('#tokens-per-second'),
   speedStatus: document.querySelector('#speed-status'),
   chatFeed: document.querySelector('#chat-feed'),
@@ -124,11 +125,15 @@ function addMessage(role, text) {
 
 async function loadModel() {
   if (!selectedFile || modelLoaded) return;
+  const warmup = document.querySelector('input[name="startup-mode"]:checked').value === 'fast-reply';
   clearError();
   elements.loadButton.disabled = true;
   elements.loadButton.classList.add('loading');
+  elements.startupOptions.disabled = true;
   elements.loadProgress.hidden = false;
-  elements.loadStatus.textContent = `Loading ${selectedFile.name} and warming up for a faster first reply…`;
+  elements.loadStatus.textContent = warmup
+    ? `Loading ${selectedFile.name} and warming up for a faster first reply…`
+    : `Loading ${selectedFile.name}…`;
   elements.loadPercent.textContent = 'ON DEVICE';
 
   try {
@@ -137,7 +142,7 @@ async function loadModel() {
       n_parallel: 1,
       cache_type_k: 'q8_0',
       cache_type_v: 'q8_0',
-      warmup: true,
+      warmup,
     });
     modelLoaded = true;
     elements.loadProgress.hidden = true;
@@ -148,13 +153,16 @@ async function loadModel() {
     elements.clearChat.disabled = true;
     elements.runtimeDot.classList.add('accelerated');
     elements.runtimeLabel.textContent = 'Model ready on this device';
-    elements.runtimeDetail.textContent = 'Model warmed up for a quicker first reply. Q8 cache keeps memory use lower.';
+    elements.runtimeDetail.textContent = warmup
+      ? 'Model warmed up for a quicker first reply. Q8 cache keeps memory use lower.'
+      : 'Fast-loading mode skipped warmup. The first reply may take longer; Q8 cache keeps memory use lower.';
     elements.chatInput.focus();
   } catch (error) {
     console.error('Could not load the selected GGUF model.', error);
     elements.loadProgress.hidden = true;
     elements.loadButton.classList.remove('loading');
     elements.loadButton.disabled = false;
+    elements.startupOptions.disabled = false;
     setError(error instanceof Error ? error.message : 'The model could not be loaded.');
   } finally {
     elements.loadButton.classList.remove('loading');
