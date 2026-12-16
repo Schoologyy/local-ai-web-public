@@ -13,6 +13,15 @@ Open the local URL printed by Vite, choose your `.gguf` file, then load it. WebG
 
 ## Deploy to GitHub Pages
 
-Push this project to a GitHub repository. In **Settings → Pages**, set the build and deployment source to **GitHub Actions**. The included workflow builds the static site and deploys it whenever you push to `main` (and can also be run manually). Vite's relative asset paths support project Pages URLs.
+This project supports GitHub Pages **Deploy from a branch**. Build the production site into the repository root before pushing:
+
+```sh
+npm run publish:branch
+git add index.html assets favicon.svg .nojekyll
+git commit -m "Build website for GitHub Pages"
+git push
+```
+
+In **Settings → Pages**, select **Deploy from a branch**, branch `main`, and folder `/(root)`. GitHub Pages will then serve the generated site and its bundled WebAssembly runtime. Run `npm run publish:branch` again whenever you change the app.
 
 The site must be opened over HTTPS or localhost for browser features such as WebGPU. GitHub Pages provides HTTPS automatically.
