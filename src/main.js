@@ -4,11 +4,16 @@ import './style.css';
 
 const elements = {
   fileInput: document.querySelector('#model-file'),
+  browseFiles: document.querySelector('#browse-files'),
+  reopenRecentModel: document.querySelector('#reopen-recent-model'),
   dropZone: document.querySelector('#drop-zone'),
   selectedModel: document.querySelector('#selected-model'),
   modelName: document.querySelector('#model-name'),
   modelSize: document.querySelector('#model-size'),
   removeModel: document.querySelector('#remove-model'),
+  rememberModelOption: document.querySelector('#remember-model-option'),
+  rememberModel: document.querySelector('#remember-model'),
+  memoryCheck: document.querySelector('#memory-check'),
   loadButton: document.querySelector('#load-button'),
   loadProgress: document.querySelector('#load-progress'),
   loadStatus: document.querySelector('#load-status'),
@@ -24,13 +29,20 @@ const elements = {
   chatForm: document.querySelector('#chat-form'),
   chatInput: document.querySelector('#chat-input'),
   sendButton: document.querySelector('#send-button'),
+  stopButton: document.querySelector('#stop-button'),
+  exportChat: document.querySelector('#export-chat'),
   clearChat: document.querySelector('#clear-chat'),
 };
 
 const engine = new Wllama({ default: wasmUrl }, { suppressNativeLog: true });
+const MODEL_DATABASE = 'local-studio';
+const MODEL_STORE = 'settings';
 let selectedFile = null;
+let selectedFileHandle = null;
+let rememberedFileHandle = null;
 let modelLoaded = false;
 let isGenerating = false;
+let activeAbortController = null;
 let conversation = [];
 
 function formatBytes(bytes) {
@@ -52,11 +64,133 @@ function formatRemainingTime(seconds) {
 }
 
 function estimateLoadDuration(file, warmup) {
-  const estimatedBytesPerSecond = engine.isSupportWebGPU()
-    ? 64 * 1024 * 1024
-    : 32 * 1024 * 1024;
+  const accelerator = engine.isSupportWebGPU() ? 'gpu' : 'cpu';
+  const storageKey = `local-studio-load-rate-v1:${accelerator}:${warmup ? 'warm' : 'fast'}`;
+  let secondsPerGiB = accelerator === 'gpu' ? 16 : 32;
+  try {
+    const savedRate = Number(window.localStorage.getItem(storageKey));
+    if (Number.isFinite(savedRate) && savedRate > 0) secondsPerGiB = savedRate;
+  } catch (error) {
+    console.warn('Could not read the saved model load estimate.', error);
+  }
   const warmupSeconds = warmup ? 15 : 0;
-  return Math.max(20, Math.ceil(file.size / estimatedBytesPerSecond + warmupSeconds + 8));
+  const sizeGiB = file.size / (1024 ** 3);
+  return Math.max(20, Math.ceil(secondsPerGiB * sizeGiB + warmupSeconds + 8));
+}
+
+function recordLoadDuration(file, warmup, durationSeconds) {
+  const accelerator = engine.isSupportWebGPU() ? 'gpu' : 'cpu';
+  const storageKey = `local-studio-load-rate-v1:${accelerator}:${warmup ? 'warm' : 'fast'}`;
+  const sizeGiB = Math.max(file.size / (1024 ** 3), 0.25);
+  const observedRate = Math.max(1, durationSeconds - (warmup ? 15 : 0)) / sizeGiB;
+  try {
+    const previousRate = Number(window.localStorage.getItem(storageKey));
+    const savedRate = Number.isFinite(previousRate) && previousRate > 0
+      ? previousRate * 0.65 + observedRate * 0.35
+      : observedRate;
+    window.localStorage.setItem(storageKey, savedRate.toFixed(2));
+  } catch (error) {
+    console.warn('Could not save the model load estimate.', error);
+  }
+}
+
+function openModelDatabase() {
+  if (!window.indexedDB) {
+    return Promise.reject(new Error('This browser does not support saved model references.'));
+  }
+  return new Promise((resolve, reject) => {
+    const request = window.indexedDB.open(MODEL_DATABASE, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(MODEL_STORE)) {
+        request.result.createObjectStore(MODEL_STORE);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error('Could not open local model storage.'));
+  });
+}
+
+async function getRememberedModelHandle() {
+  const database = await openModelDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(MODEL_STORE, 'readonly');
+    const request = transaction.objectStore(MODEL_STORE).get('recent-model');
+    request.onsuccess = () => resolve(request.result ?? null);
+    request.onerror = () => reject(request.error ?? new Error('Could not read the saved model reference.'));
+    transaction.oncomplete = () => database.close();
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not read the saved model reference.'));
+    };
+  });
+}
+
+async function saveRememberedModelHandle(handle) {
+  const database = await openModelDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(MODEL_STORE, 'readwrite');
+    transaction.objectStore(MODEL_STORE).put(handle, 'recent-model');
+    transaction.oncomplete = () => {
+      database.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not save the model reference.'));
+    };
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not save the model reference.'));
+    };
+  });
+}
+
+async function deleteRememberedModelHandle() {
+  const database = await openModelDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(MODEL_STORE, 'readwrite');
+    transaction.objectStore(MODEL_STORE).delete('recent-model');
+    transaction.oncomplete = () => {
+      database.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not remove the saved model reference.'));
+    };
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not remove the saved model reference.'));
+    };
+  });
+}
+
+function updateMemoryCheck(file) {
+  const deviceMemoryGb = navigator.deviceMemory;
+  const fileSizeGb = file.size / (1024 ** 3);
+  const estimatedMemoryGb = fileSizeGb * 1.25 + 1.25;
+  elements.memoryCheck.hidden = false;
+  elements.memoryCheck.classList.remove('warning');
+  if (typeof deviceMemoryGb === 'number' && deviceMemoryGb > 0) {
+    const warning = estimatedMemoryGb > deviceMemoryGb * 0.75;
+    elements.memoryCheck.classList.toggle('warning', warning);
+    elements.memoryCheck.textContent = `Rough estimate: about ${estimatedMemoryGb.toFixed(1)} GB of memory including runtime overhead; this browser reports about ${deviceMemoryGb} GB of device memory. ${warning ? 'This model may not fit.' : 'Actual free memory may be lower.'}`;
+  } else {
+    elements.memoryCheck.textContent = `Memory availability is not exposed by this browser. The ${formatBytes(file.size)} model file will need additional memory while running.`;
+  }
+}
+
+async function refreshRecentModelButton() {
+  if (typeof window.showOpenFilePicker !== 'function' || !window.indexedDB) return;
+  try {
+    const handle = await getRememberedModelHandle();
+    rememberedFileHandle = handle;
+    elements.reopenRecentModel.hidden = !handle;
+    if (handle) elements.reopenRecentModel.textContent = `Open saved model: ${handle.name}`;
+  } catch (error) {
+    console.error('Could not check for a saved model reference.', error);
+    showError(error instanceof Error ? error.message : 'Could not check saved models.');
+  }
 }
 
 function setRuntimeStatus() {
@@ -77,7 +211,7 @@ function setRuntimeStatus() {
     : 'This browser will use your CPU. A recent Chrome or Edge is recommended.';
 }
 
-function selectModel(file) {
+function selectModel(file, fileHandle = null, isRemembered = false) {
   if (!file) return;
   if (!file.name.toLowerCase().endsWith('.gguf')) {
     showError('Choose a .gguf model file. Executables and batch files are not supported.');
@@ -85,9 +219,13 @@ function selectModel(file) {
   }
 
   selectedFile = file;
+  selectedFileHandle = fileHandle;
   elements.modelName.textContent = file.name;
   elements.modelSize.textContent = formatBytes(file.size);
   elements.selectedModel.hidden = false;
+  elements.rememberModelOption.hidden = !fileHandle || !window.indexedDB;
+  elements.rememberModel.checked = isRemembered;
+  updateMemoryCheck(file);
   elements.dropZone.hidden = true;
   elements.loadButton.disabled = false;
   clearError();
@@ -96,11 +234,53 @@ function selectModel(file) {
 function resetModelSelection() {
   if (modelLoaded) return;
   selectedFile = null;
+  selectedFileHandle = null;
   elements.fileInput.value = '';
   elements.selectedModel.hidden = true;
+  elements.rememberModelOption.hidden = true;
+  elements.rememberModel.checked = false;
+  elements.memoryCheck.hidden = true;
   elements.dropZone.hidden = false;
   elements.loadButton.disabled = true;
   clearError();
+}
+
+async function browseForModel() {
+  if (typeof window.showOpenFilePicker !== 'function') {
+    elements.fileInput.click();
+    return;
+  }
+  try {
+    const [handle] = await window.showOpenFilePicker({
+      multiple: false,
+      types: [{ description: 'GGUF model', accept: { 'application/octet-stream': ['.gguf'] } }],
+    });
+    if (handle) selectModel(await handle.getFile(), handle);
+  } catch (error) {
+    if (error?.name === 'AbortError') return;
+    console.error('Could not open the selected model file.', error);
+    showError(error instanceof Error ? error.message : 'Could not open the selected model file.');
+  }
+}
+
+async function openSavedModel() {
+  const handle = rememberedFileHandle;
+  if (!handle) {
+    showError('No saved model reference is available. Browse for the file again.');
+    return;
+  }
+  try {
+    let permission = await handle.queryPermission({ mode: 'read' });
+    if (permission !== 'granted') permission = await handle.requestPermission({ mode: 'read' });
+    if (permission !== 'granted') {
+      showError('File access was not granted. Browse for the model to continue.');
+      return;
+    }
+    selectModel(await handle.getFile(), handle, true);
+  } catch (error) {
+    console.error('Could not reopen the saved model.', error);
+    showError(error instanceof Error ? error.message : 'Could not reopen the saved model.');
+  }
 }
 
 function setError(message) {
@@ -169,6 +349,7 @@ async function loadModel() {
       cache_type_v: 'q8_0',
       warmup,
     });
+    recordLoadDuration(selectedFile, warmup, (Date.now() - loadStartedAt) / 1000);
     modelLoaded = true;
     elements.loadProgress.hidden = true;
     elements.loadButton.textContent = 'Model ready';
@@ -205,7 +386,13 @@ async function sendMessage(event) {
   elements.chatInput.style.height = 'auto';
   elements.chatInput.disabled = true;
   elements.sendButton.disabled = true;
+  elements.stopButton.hidden = false;
+  elements.stopButton.disabled = false;
+  elements.stopButton.textContent = 'Stop';
   elements.clearChat.disabled = true;
+  elements.exportChat.disabled = false;
+  const abortController = new AbortController();
+  activeAbortController = abortController;
 
   conversation.push({ role: 'user', content: prompt });
   const userElement = addMessage('user', prompt);
@@ -243,6 +430,7 @@ async function sendMessage(event) {
       stream: true,
       max_tokens: 512,
       temperature: 0.7,
+      abortSignal: abortController.signal,
     });
     for await (const chunk of stream) {
       const token = chunk.choices?.[0]?.delta?.content;
@@ -264,28 +452,88 @@ async function sendMessage(event) {
     if (renderFrame) cancelAnimationFrame(renderFrame);
     flushResponse();
     updateSpeed(true);
+    if (abortController.signal.aborted) elements.speedStatus.textContent = 'Response stopped';
   } catch (error) {
-    console.error('Local generation failed.', error);
     if (renderFrame) cancelAnimationFrame(renderFrame);
     renderFrame = 0;
-    conversation.splice(-2);
-    userElement.remove();
-    responseElement.parentElement.remove();
-    setError(error instanceof Error ? error.message : 'Generation failed. Try a shorter prompt.');
+    if (abortController.signal.aborted) {
+      flushResponse();
+      elements.speedStatus.textContent = 'Response stopped';
+    } else {
+      console.error('Local generation failed.', error);
+      conversation.splice(-2);
+      userElement.remove();
+      responseElement.parentElement.remove();
+      setError(error instanceof Error ? error.message : 'Generation failed. Try a shorter prompt.');
+    }
   } finally {
     if (speedTimer) window.clearInterval(speedTimer);
+    activeAbortController = null;
     isGenerating = false;
+    elements.stopButton.hidden = true;
+    elements.stopButton.disabled = false;
+    elements.stopButton.textContent = 'Stop';
     elements.chatInput.disabled = false;
     elements.chatInput.focus();
     elements.clearChat.disabled = conversation.length === 0;
+    elements.exportChat.disabled = conversation.length === 0;
     elements.sendButton.disabled = !elements.chatInput.value.trim();
   }
 }
 
-elements.fileInput.addEventListener('change', (event) => selectModel(event.target.files?.[0]));
+function exportConversation() {
+  if (!conversation.length) return;
+  const markdown = conversation
+    .map(({ role, content }) => `## ${role === 'assistant' ? 'Local model' : 'You'}\n\n${content}`)
+    .join('\n\n---\n\n');
+  const blobUrl = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = blobUrl;
+  link.download = `local-studio-chat-${new Date().toISOString().slice(0, 10)}.md`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+}
+
+elements.fileInput.addEventListener('change', (event) => {
+  selectModel(event.target.files?.[0]);
+  elements.fileInput.value = '';
+});
+elements.browseFiles.addEventListener('click', browseForModel);
+elements.reopenRecentModel.addEventListener('click', openSavedModel);
 elements.removeModel.addEventListener('click', resetModelSelection);
 elements.loadButton.addEventListener('click', loadModel);
+elements.stopButton.addEventListener('click', () => {
+  if (!activeAbortController) return;
+  elements.stopButton.disabled = true;
+  elements.stopButton.textContent = 'Stopping…';
+  activeAbortController.abort();
+});
+elements.exportChat.addEventListener('click', exportConversation);
 elements.chatForm.addEventListener('submit', sendMessage);
+
+elements.rememberModel.addEventListener('change', async () => {
+  if (!selectedFileHandle) return;
+  try {
+    if (elements.rememberModel.checked) {
+      await saveRememberedModelHandle(selectedFileHandle);
+      rememberedFileHandle = selectedFileHandle;
+    } else {
+      await deleteRememberedModelHandle();
+      rememberedFileHandle = null;
+    }
+    elements.reopenRecentModel.hidden = !rememberedFileHandle;
+    if (rememberedFileHandle) {
+      elements.reopenRecentModel.textContent = `Open saved model: ${rememberedFileHandle.name}`;
+    }
+    clearError();
+  } catch (error) {
+    elements.rememberModel.checked = !elements.rememberModel.checked;
+    console.error('Could not update the saved model reference.', error);
+    showError(error instanceof Error ? error.message : 'Could not update the saved model reference.');
+  }
+});
 
 elements.chatInput.addEventListener('input', () => {
   elements.chatInput.style.height = 'auto';
@@ -306,6 +554,7 @@ elements.clearChat.addEventListener('click', () => {
   elements.chatFeed.querySelectorAll('.message').forEach((message) => message.remove());
   elements.emptyState.hidden = false;
   elements.clearChat.disabled = true;
+  elements.exportChat.disabled = true;
   clearError();
 });
 
@@ -324,3 +573,4 @@ for (const eventName of ['dragleave', 'drop']) {
 }
 
 setRuntimeStatus();
+void refreshRecentModelButton();

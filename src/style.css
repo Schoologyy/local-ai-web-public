@@ -418,6 +418,19 @@ h2 {
   outline-offset: 3px;
 }
 
+.recent-model-button {
+  margin-top: 9px;
+  padding: 5px 8px;
+  border: 0;
+  color: #788252;
+  background: transparent;
+  cursor: pointer;
+  font-size: 9px;
+}
+
+.recent-model-button:hover { text-decoration: underline; }
+.recent-model-button[hidden] { display: none; }
+
 .selected-model {
   display: flex;
   align-items: center;
@@ -431,6 +444,34 @@ h2 {
 }
 
 .selected-model[hidden] { display: none; }
+
+.remember-model-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 9px;
+  color: #77796f;
+  cursor: pointer;
+}
+
+.remember-model-option[hidden] { display: none; }
+.remember-model-option input { margin: 2px 0 0; accent-color: #68764a; }
+.remember-model-option span { display: flex; flex-direction: column; gap: 3px; }
+.remember-model-option strong { font-size: 9px; font-weight: 600; }
+.remember-model-option small { color: #92948a; font-size: 8px; line-height: 1.4; }
+
+.memory-check {
+  margin: 9px 0 0;
+  padding: 8px 9px;
+  border-radius: 7px;
+  color: #74765e;
+  background: #f0f1e8;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.memory-check.warning { color: #8a5530; background: #f8efe2; }
+.memory-check[hidden] { display: none; }
 
 .file-type {
   padding: 7px 6px;
@@ -567,6 +608,7 @@ h2 {
 
 .chat-panel { display: flex; min-width: 0; flex-direction: column; padding: 27px 28px 20px; }
 .chat-header { align-items: flex-start; }
+.chat-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 
 .clear-button {
   padding: 7px 9px;
@@ -680,6 +722,20 @@ h2 {
 
 .chat-composer button:disabled { color: #a5a79a; background: #e8e9e2; cursor: not-allowed; }
 .chat-composer button svg { width: 15px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.chat-composer .stop-button {
+  display: inline-flex;
+  width: auto;
+  min-width: 48px;
+  flex: 0 0 auto;
+  justify-content: center;
+  padding: 0 9px;
+  color: #8b503b;
+  background: #f5e9e3;
+  font-size: 9px;
+  font-weight: 600;
+}
+.chat-composer .stop-button:hover:not(:disabled) { background: #efddd4; }
+.chat-composer button[hidden] { display: none; }
 
 .composer-note {
   position: absolute;

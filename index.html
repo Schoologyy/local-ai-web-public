@@ -10,9 +10,9 @@
     <meta name="theme-color" content="#f5f4ef" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <title>Local Studio — private AI, on your device</title>
-    <script type="module" crossorigin src="./assets/main-BLuokKw4.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/style-CPhjL0Ev.js">
-    <link rel="stylesheet" crossorigin href="./assets/style-Bwvdgaun.css">
+    <script type="module" crossorigin src="./assets/main-BFl9-mjp.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/style-R2hNvdUw.js">
+    <link rel="stylesheet" crossorigin href="./assets/style-WJYH-jy-.css">
   </head>
   <body>
     <div class="app-shell">
@@ -66,7 +66,8 @@
               </span>
               <strong>Choose a GGUF model</strong>
               <span>Open your file manager to select a model</span>
-              <label class="browse-button" for="model-file">Browse files</label>
+              <button id="browse-files" class="browse-button" type="button">Browse files</button>
+              <button id="reopen-recent-model" class="recent-model-button" type="button" hidden>Open saved model</button>
               <span class="drop-hint">or drop your file here</span>
               <span class="file-note">.gguf files · stays on this device</span>
             </div>
@@ -79,6 +80,14 @@
               </span>
               <button id="remove-model" class="icon-button" type="button" aria-label="Remove selected model">×</button>
             </div>
+            <label id="remember-model-option" class="remember-model-option" hidden>
+              <input id="remember-model" type="checkbox" />
+              <span>
+                <strong>Remember this file on this device</strong>
+                <small>Stores a local file reference, not a copy of the model.</small>
+              </span>
+            </label>
+            <p id="memory-check" class="memory-check" hidden role="status"></p>
 
             <div class="runtime-card">
               <div class="runtime-topline">
@@ -141,9 +150,10 @@
                 <span class="section-kicker">02 / CHAT</span>
                 <h2>Conversation</h2>
               </div>
-              <button id="clear-chat" class="clear-button" type="button" disabled>
-                Clear chat
-              </button>
+              <div class="chat-actions">
+                <button id="export-chat" class="clear-button" type="button" disabled>Export</button>
+                <button id="clear-chat" class="clear-button" type="button" disabled>Clear chat</button>
+              </div>
             </div>
 
             <div id="chat-feed" class="chat-feed" aria-live="polite">
@@ -169,6 +179,7 @@
                 placeholder="Load a model to begin…"
                 disabled
               ></textarea>
+              <button id="stop-button" class="stop-button" type="button" hidden>Stop</button>
               <button id="send-button" type="submit" aria-label="Send message" disabled>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M5 12h14m-6-6 6 6-6 6" />
