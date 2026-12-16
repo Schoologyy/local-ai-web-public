@@ -11,7 +11,7 @@ npm run dev
 
 Open the local URL printed by Vite, choose your `.gguf` file, then load it. Before loading, choose **Faster loading** to skip warmup or **Faster first reply** to warm up the model during loading. WebGPU is used when available; otherwise inference falls back to WebAssembly on the CPU. Startup is tuned for one chat at a time with one parallel slot. Q8 KV cache and a 1,536-token context reduce memory use; the shorter context limits how much chat history fits. Streamed text is batched for smoother rendering, and the model panel shows an approximate live generation rate. A 2.3 GB model still needs substantial free memory, so close other memory-heavy apps if loading fails. Inference happens on-device; the model and chat are not sent to a server.
 
-The **Models** page has searchable filters for model family, approximate Q4 download size, and task. It includes lightweight and larger Qwen, Llama, Gemma, Phi, DeepSeek, and Mistral options. Model links open Hugging Face GGUF file listings where you can choose and download a quantization.
+The **Models** page has searchable filters for model family, approximate Q4 download size, and task. It includes lightweight and larger Qwen, Llama, Gemma, Phi, DeepSeek, and Mistral options. Each card directly downloads its Q4_K_M GGUF file without navigating away; Hugging Face hosts the model data.
 
 ## Deploy to GitHub Pages
 
