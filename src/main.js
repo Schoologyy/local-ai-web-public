@@ -131,8 +131,10 @@ async function loadModel() {
 
   try {
     await engine.loadModel([selectedFile], {
-      n_ctx: 2048,
+      n_ctx: 1536,
       n_parallel: 1,
+      cache_type_k: 'q8_0',
+      cache_type_v: 'q8_0',
       warmup: false,
     });
     modelLoaded = true;
@@ -144,7 +146,7 @@ async function loadModel() {
     elements.clearChat.disabled = true;
     elements.runtimeDot.classList.add('accelerated');
     elements.runtimeLabel.textContent = 'Model ready on this device';
-    elements.runtimeDetail.textContent = 'Loaded locally. Fast startup is enabled; the first reply may take longer.';
+    elements.runtimeDetail.textContent = 'Q8 cache and 1,536 context reduce memory use. First reply may take longer.';
     elements.chatInput.focus();
   } catch (error) {
     console.error('Could not load the selected GGUF model.', error);
@@ -172,8 +174,21 @@ async function sendMessage(event) {
   conversation.push({ role: 'user', content: prompt });
   const userElement = addMessage('user', prompt);
   const responseElement = addMessage('assistant', '');
+  const responseText = document.createTextNode('');
+  responseElement.append(responseText);
   const assistantMessage = { role: 'assistant', content: '' };
   conversation.push(assistantMessage);
+  let pendingText = '';
+  let renderFrame = 0;
+
+  function flushResponse() {
+    if (pendingText) {
+      responseText.appendData(pendingText);
+      pendingText = '';
+      elements.chatFeed.scrollTop = elements.chatFeed.scrollHeight;
+    }
+    renderFrame = 0;
+  }
 
   try {
     const stream = await engine.createChatCompletion({
@@ -186,12 +201,18 @@ async function sendMessage(event) {
       const token = chunk.choices?.[0]?.delta?.content;
       if (typeof token === 'string') {
         assistantMessage.content += token;
-        responseElement.textContent = assistantMessage.content;
-        responseElement.parentElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        pendingText += token;
+        if (!renderFrame) {
+          renderFrame = requestAnimationFrame(flushResponse);
+        }
       }
     }
+    if (renderFrame) cancelAnimationFrame(renderFrame);
+    flushResponse();
   } catch (error) {
     console.error('Local generation failed.', error);
+    if (renderFrame) cancelAnimationFrame(renderFrame);
+    renderFrame = 0;
     conversation.splice(-2);
     userElement.remove();
     responseElement.parentElement.remove();
