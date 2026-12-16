@@ -204,7 +204,6 @@ async function sendMessage(event) {
   }
 }
 
-elements.dropZone.addEventListener('click', () => elements.fileInput.click());
 elements.fileInput.addEventListener('change', (event) => selectModel(event.target.files?.[0]));
 elements.removeModel.addEventListener('click', resetModelSelection);
 elements.loadButton.addEventListener('click', loadModel);

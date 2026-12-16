@@ -179,6 +179,16 @@ h2 {
   font-size: 17px;
 }
 
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 .drop-zone {
   display: flex;
   width: 100%;
@@ -191,11 +201,10 @@ h2 {
   border: 1px dashed #cfd3bb;
   border-radius: 11px;
   background: #f9f9f3;
-  cursor: pointer;
   transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
 
-.drop-zone:hover, .drop-zone.dragging {
+.drop-zone.dragging {
   transform: translateY(-1px);
   border-color: #8d9a5d;
   background: #f2f4e9;
@@ -223,7 +232,35 @@ h2 {
 
 .drop-zone strong { font-size: 13px; font-weight: 600; }
 .drop-zone > span:not(.upload-icon) { margin-top: 4px; color: #909188; font-size: 11px; }
+.drop-zone .drop-hint { margin-top: 9px; color: #999c8a; font-size: 9px; }
 .drop-zone .file-note { margin-top: 15px; color: #999c8a; font-size: 8px; }
+
+.browse-button {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 14px;
+  padding: 0 14px;
+  border: 1px solid #dfe3d1;
+  border-radius: 7px;
+  color: #59663d;
+  background: #edf0e3;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 600;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.browse-button:hover {
+  border-color: #aeb995;
+  background: #e5e9d8;
+}
+
+.browse-button:focus-visible {
+  outline: 2px solid #758451;
+  outline-offset: 3px;
+}
 
 .selected-model {
   display: flex;
