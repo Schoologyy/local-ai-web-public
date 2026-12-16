@@ -12,7 +12,7 @@ const elements = {
   loadButton: document.querySelector('#load-button'),
   loadProgress: document.querySelector('#load-progress'),
   loadStatus: document.querySelector('#load-status'),
-  loadPercent: document.querySelector('#load-percent'),
+  loadEta: document.querySelector('#load-eta'),
   runtimeDot: document.querySelector('#runtime-dot'),
   runtimeLabel: document.querySelector('#runtime-label'),
   runtimeDetail: document.querySelector('#runtime-detail'),
@@ -42,6 +42,21 @@ function formatBytes(bytes) {
     unitIndex += 1;
   }
   return `${value.toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
+}
+
+function formatRemainingTime(seconds) {
+  if (seconds < 60) return `${seconds}s left`;
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = String(seconds % 60).padStart(2, '0');
+  return `${minutes}m ${remainingSeconds}s left`;
+}
+
+function estimateLoadDuration(file, warmup) {
+  const estimatedBytesPerSecond = engine.isSupportWebGPU()
+    ? 64 * 1024 * 1024
+    : 32 * 1024 * 1024;
+  const warmupSeconds = warmup ? 15 : 0;
+  return Math.max(20, Math.ceil(file.size / estimatedBytesPerSecond + warmupSeconds + 8));
 }
 
 function setRuntimeStatus() {
@@ -126,6 +141,8 @@ function addMessage(role, text) {
 async function loadModel() {
   if (!selectedFile || modelLoaded) return;
   const warmup = document.querySelector('input[name="startup-mode"]:checked').value === 'fast-reply';
+  const estimatedDuration = estimateLoadDuration(selectedFile, warmup);
+  const loadStartedAt = Date.now();
   clearError();
   elements.loadButton.disabled = true;
   elements.loadButton.classList.add('loading');
@@ -134,7 +151,15 @@ async function loadModel() {
   elements.loadStatus.textContent = warmup
     ? `Loading ${selectedFile.name} and warming up for a faster first reply…`
     : `Loading ${selectedFile.name}…`;
-  elements.loadPercent.textContent = 'ON DEVICE';
+  const updateLoadEta = () => {
+    const elapsed = Math.floor((Date.now() - loadStartedAt) / 1000);
+    const remaining = Math.max(0, estimatedDuration - elapsed);
+    elements.loadEta.textContent = remaining > 0
+      ? `~${formatRemainingTime(remaining)}`
+      : 'Estimate exceeded';
+  };
+  updateLoadEta();
+  const etaTimer = window.setInterval(updateLoadEta, 1000);
 
   try {
     await engine.loadModel([selectedFile], {
@@ -165,6 +190,7 @@ async function loadModel() {
     elements.startupOptions.disabled = false;
     setError(error instanceof Error ? error.message : 'The model could not be loaded.');
   } finally {
+    window.clearInterval(etaTimer);
     elements.loadButton.classList.remove('loading');
   }
 }
