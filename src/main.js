@@ -132,7 +132,8 @@ async function loadModel() {
   try {
     await engine.loadModel([selectedFile], {
       n_ctx: 2048,
-      n_threads: 1,
+      n_parallel: 1,
+      warmup: false,
     });
     modelLoaded = true;
     elements.loadProgress.hidden = true;
@@ -143,7 +144,7 @@ async function loadModel() {
     elements.clearChat.disabled = true;
     elements.runtimeDot.classList.add('accelerated');
     elements.runtimeLabel.textContent = 'Model ready on this device';
-    elements.runtimeDetail.textContent = 'Your model is loaded locally. Your chat stays in this tab.';
+    elements.runtimeDetail.textContent = 'Loaded locally. Fast startup is enabled; the first reply may take longer.';
     elements.chatInput.focus();
   } catch (error) {
     console.error('Could not load the selected GGUF model.', error);

@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite, choose your `.gguf` file, then load it. WebGPU is used when available; otherwise inference falls back to WebAssembly on the CPU. A 2.3 GB model needs substantial free memory, so close other memory-heavy apps if loading fails. Inference happens on-device; the model and chat are not sent to a server.
+Open the local URL printed by Vite, choose your `.gguf` file, then load it. WebGPU is used when available; otherwise inference falls back to WebAssembly on the CPU. Startup is tuned for one chat at a time: it skips model warmup and uses one parallel slot, so the first reply may take a little longer. A 2.3 GB model needs substantial free memory, so close other memory-heavy apps if loading fails. Inference happens on-device; the model and chat are not sent to a server.
 
 ## Deploy to GitHub Pages
 
