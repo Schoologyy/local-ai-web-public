@@ -128,7 +128,7 @@ async function loadModel() {
   elements.loadButton.disabled = true;
   elements.loadButton.classList.add('loading');
   elements.loadProgress.hidden = false;
-  elements.loadStatus.textContent = `Loading ${selectedFile.name}…`;
+  elements.loadStatus.textContent = `Loading ${selectedFile.name} and warming up for a faster first reply…`;
   elements.loadPercent.textContent = 'ON DEVICE';
 
   try {
@@ -137,7 +137,7 @@ async function loadModel() {
       n_parallel: 1,
       cache_type_k: 'q8_0',
       cache_type_v: 'q8_0',
-      warmup: false,
+      warmup: true,
     });
     modelLoaded = true;
     elements.loadProgress.hidden = true;
@@ -148,7 +148,7 @@ async function loadModel() {
     elements.clearChat.disabled = true;
     elements.runtimeDot.classList.add('accelerated');
     elements.runtimeLabel.textContent = 'Model ready on this device';
-    elements.runtimeDetail.textContent = 'Q8 cache and 1,536 context reduce memory use. First reply may take longer.';
+    elements.runtimeDetail.textContent = 'Model warmed up for a quicker first reply. Q8 cache keeps memory use lower.';
     elements.chatInput.focus();
   } catch (error) {
     console.error('Could not load the selected GGUF model.', error);
