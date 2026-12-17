@@ -486,19 +486,48 @@ async function sendMessage(event) {
   conversation.push(assistantMessage);
   let reasoningStreamText = '';
   let pendingAnswer = '';
-  let pendingThinking = '';
+  let pendingThinking = 'The model is preparing a response…';
+  let hasModelThought = false;
   let renderFrame = 0;
   let generatedChunks = 0;
   let generatedTokenCount = 0;
   let firstTokenAt = 0;
   let speedTimer = 0;
   const thinkingBlock = responseElement.parentElement.querySelector('.thinking-block');
+  const thinkingSummary = thinkingBlock?.querySelector('summary');
   const thinkingContent = responseElement.parentElement.querySelector('.thinking-content');
   const thinkingParser = createThinkingStreamParser();
+  if (thinkingBlock) {
+    thinkingBlock.hidden = false;
+    thinkingBlock.open = true;
+  }
+  if (thinkingSummary) thinkingSummary.textContent = 'Thinking…';
+  if (thinkingContent) thinkingContent.textContent = pendingThinking;
 
   function renderAssistantOutput(answer, thinking) {
     pendingAnswer = answer;
-    pendingThinking = thinking;
+    if (thinking) {
+      pendingThinking = thinking;
+      hasModelThought = true;
+    }
+  }
+
+  function finishThinking() {
+    if (!hasModelThought) {
+      pendingThinking = abortController.signal.aborted
+        ? 'Stopped before the model returned separate thinking text.'
+        : 'This model did not return separate thinking text.';
+      if (thinkingSummary) {
+        thinkingSummary.textContent = abortController.signal.aborted
+          ? 'Thinking stopped'
+          : 'Thinking unavailable';
+      }
+    } else if (thinkingSummary) {
+      thinkingSummary.textContent = abortController.signal.aborted
+        ? 'Thinking stopped'
+        : 'Model thinking';
+    }
+    if (thinkingContent) thinkingContent.textContent = pendingThinking;
   }
 
   function updateSpeed(isFinal = false, measuredTokenCount = generatedTokenCount || generatedChunks) {
@@ -514,10 +543,13 @@ async function sendMessage(event) {
       responseText.textContent = pendingAnswer;
     }
     if (thinkingBlock) {
-      thinkingBlock.hidden = !pendingThinking;
-      if (pendingThinking) thinkingBlock.open = true;
+      thinkingBlock.hidden = false;
+      thinkingBlock.open = true;
       if (thinkingContent && thinkingContent.textContent !== pendingThinking) {
         thinkingContent.textContent = pendingThinking;
+      }
+      if (thinkingSummary) {
+        thinkingSummary.textContent = hasModelThought ? 'Model thinking' : 'Thinking…';
       }
     }
     const chatFeed = elements.chatFeed;
@@ -577,6 +609,7 @@ async function sendMessage(event) {
     if (renderFrame) cancelAnimationFrame(renderFrame);
     flushResponse();
     assistantMessage.content = pendingAnswer;
+    finishThinking();
     if (!generatedTokenCount) generatedTokenCount = generatedChunks;
     updateSpeed(true, generatedTokenCount);
     if (abortController.signal.aborted) elements.speedStatus.textContent = 'Response stopped';
@@ -585,6 +618,7 @@ async function sendMessage(event) {
     renderFrame = 0;
     if (abortController.signal.aborted) {
       flushResponse();
+      finishThinking();
       elements.speedStatus.textContent = 'Response stopped';
     } else {
       console.error('Local generation failed.', error);
