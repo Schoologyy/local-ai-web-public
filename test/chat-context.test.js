@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { trimConversationToTokenBudget } from '../src/chat-context.js';
+import { splitThinkingText, trimConversationToTokenBudget } from '../src/chat-context.js';
+
+describe('splitThinkingText', () => {
+  it('separates thinking tags from the final answer', () => {
+    expect(splitThinkingText('<think>Check the facts.</think>The answer is 42.')).toEqual({
+      thinking: 'Check the facts.',
+      answer: 'The answer is 42.',
+    });
+  });
+
+  it('keeps an unfinished thinking block visible', () => {
+    expect(splitThinkingText('<thinking>Still reasoning')).toEqual({
+      thinking: 'Still reasoning',
+      answer: '',
+    });
+  });
+});
 
 describe('trimConversationToTokenBudget', () => {
   it('keeps the newest messages within the prompt budget', async () => {

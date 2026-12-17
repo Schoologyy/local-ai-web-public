@@ -1,6 +1,6 @@
 import { Wllama } from '@wllama/wllama';
 import wasmUrl from '@wllama/wllama/esm/wasm/wllama.wasm?url';
-import { trimConversationToTokenBudget } from './chat-context.js';
+import { splitThinkingText, trimConversationToTokenBudget } from './chat-context.js';
 import './style.css';
 
 const elements = {
@@ -364,10 +364,24 @@ function addMessage(role, text) {
   const author = document.createElement('span');
   author.className = 'message-author';
   author.textContent = role === 'user' ? 'YOU' : 'LOCAL MODEL';
+  message.append(author);
+
+  if (role === 'assistant') {
+    const thinking = document.createElement('details');
+    thinking.className = 'thinking-block';
+    thinking.hidden = true;
+    const summary = document.createElement('summary');
+    summary.textContent = 'Thinking';
+    const thinkingContent = document.createElement('p');
+    thinkingContent.className = 'thinking-content';
+    thinking.append(summary, thinkingContent);
+    message.append(thinking);
+  }
+
   const content = document.createElement('p');
   content.className = 'message-content';
   content.textContent = text;
-  message.append(author, content);
+  message.append(content);
   elements.chatFeed.append(message);
   elements.emptyState.hidden = true;
   message.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -463,12 +477,25 @@ async function sendMessage(event) {
   responseElement.append(responseText);
   const assistantMessage = { role: 'assistant', content: '' };
   conversation.push(assistantMessage);
-  let pendingText = '';
+  let rawStreamText = '';
+  let reasoningStreamText = '';
+  let pendingAnswer = '';
   let renderFrame = 0;
   let generatedChunks = 0;
   let generatedTokenCount = 0;
   let firstTokenAt = 0;
   let speedTimer = 0;
+  const thinkingBlock = responseElement.parentElement.querySelector('.thinking-block');
+  const thinkingContent = responseElement.parentElement.querySelector('.thinking-content');
+
+  function renderAssistantOutput(answer, thinking, keepOpen = true) {
+    pendingAnswer = answer;
+    if (thinkingBlock) {
+      thinkingBlock.hidden = !thinking;
+      thinkingBlock.open = keepOpen && Boolean(thinking);
+      if (thinkingContent) thinkingContent.textContent = thinking;
+    }
+  }
 
   function updateSpeed(isFinal = false, measuredTokenCount = generatedChunks) {
     if (!firstTokenAt) return;
@@ -479,9 +506,8 @@ async function sendMessage(event) {
   }
 
   function flushResponse() {
-    if (pendingText) {
-      responseText.appendData(pendingText);
-      pendingText = '';
+    if (pendingAnswer !== responseText.textContent) {
+      responseText.textContent = pendingAnswer;
       elements.chatFeed.scrollTop = elements.chatFeed.scrollHeight;
     }
     renderFrame = 0;
@@ -498,7 +524,16 @@ async function sendMessage(event) {
     });
     for await (const chunk of stream) {
       const token = chunk.choices?.[0]?.delta?.content;
-      if (typeof token === 'string') {
+      const delta = chunk.choices?.[0]?.delta;
+      const reasoning = delta?.reasoning_content
+        ?? delta?.reasoning
+        ?? delta?.analysis;
+
+      if (typeof reasoning === 'string' && reasoning) {
+        reasoningStreamText += reasoning;
+        assistantMessage.content += reasoning;
+      }
+      if (typeof token === 'string' && token) {
         if (!firstTokenAt) {
           firstTokenAt = performance.now();
           elements.speedStatus.textContent = 'Generating · estimate';
@@ -507,7 +542,21 @@ async function sendMessage(event) {
         generatedChunks += 1;
         updateSpeed();
         assistantMessage.content += token;
-        pendingText += token;
+        rawStreamText += token;
+        const parts = splitThinkingText(rawStreamText);
+        renderAssistantOutput(parts.answer, reasoningStreamText || parts.thinking);
+        if (!renderFrame) {
+          renderFrame = requestAnimationFrame(flushResponse);
+        }
+      }
+      if (typeof reasoning === 'string' && reasoning) {
+        if (!firstTokenAt) {
+          firstTokenAt = performance.now();
+          elements.speedStatus.textContent = 'Thinking · estimate';
+          speedTimer = window.setInterval(updateSpeed, 250);
+        }
+        const parts = splitThinkingText(rawStreamText);
+        renderAssistantOutput(parts.answer, reasoningStreamText || parts.thinking);
         if (!renderFrame) {
           renderFrame = requestAnimationFrame(flushResponse);
         }

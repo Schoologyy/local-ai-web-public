@@ -677,6 +677,31 @@ h2 {
 .message-assistant { align-self: flex-start; }
 .message-author { display: block; margin-bottom: 6px; color: #9b9d91; font-size: 8px; }
 .message-content { margin: 0; color: #41433c; font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.thinking-block {
+  margin: 0 0 8px;
+  border: 1px solid #e5e7da;
+  border-radius: 8px;
+  background: #f8f8f2;
+}
+.thinking-block summary {
+  cursor: pointer;
+  padding: 7px 9px;
+  color: #747a60;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.thinking-content {
+  margin: 0;
+  border-top: 1px solid #eaecdf;
+  padding: 8px 9px 9px;
+  color: #686b60;
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .message-assistant .message-content:empty::after { display: inline-block; width: 6px; height: 13px; background: #9ba66f; content: ''; vertical-align: -2px; animation: blink 900ms steps(2) infinite; }
 
 .chat-composer {
