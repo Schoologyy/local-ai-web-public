@@ -119,6 +119,7 @@
               </div>
               <strong><span id="tokens-per-second">—</span><small>tok/s</small></strong>
             </div>
+            <p id="context-status" class="context-status" role="status">Context: 1,536 tokens</p>
 
             <button id="load-button" class="primary-button" type="button" disabled>
               Load model <span aria-hidden="true">↗</span>
@@ -153,14 +154,14 @@
               </div>
             </div>
 
-            <div id="chat-feed" class="chat-feed" aria-live="polite">
+            <div id="chat-feed" class="chat-feed" role="log" aria-live="off">
               <div id="empty-state" class="empty-state">
                 <div class="sparkle" aria-hidden="true">✳</div>
                 <h3>A little room for big ideas.</h3>
                 <p>Load a model to start a private conversation.</p>
                 <div class="example-prompt">
                   <span>TRY ASKING</span>
-                  <button class="prompt-suggestion" type="button" disabled>
+                  <button id="prompt-suggestion" class="prompt-suggestion" type="button" disabled>
                     “What can you help me with?”
                     <span aria-hidden="true">↗</span>
                   </button>

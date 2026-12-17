@@ -19,4 +19,8 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    root: projectRoot,
+    include: ['test/**/*.test.js'],
+  },
 });

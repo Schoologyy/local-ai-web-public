@@ -759,6 +759,13 @@ h2 {
 .footer-separator { padding: 0 4px; color: #b7b9aa; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 
+.context-status {
+  margin: -3px 0 10px;
+  color: #74786b;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes message-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes load-progress { from { transform: translateX(-110%); } to { transform: translateX(310%); } }
@@ -800,4 +807,12 @@ h2 {
   .filter-panel .reset-filters { justify-self: start; }
   .model-grid { grid-template-columns: 1fr; }
   .model-description { min-height: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

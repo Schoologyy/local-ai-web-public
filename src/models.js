@@ -1,6 +1,7 @@
 import './style.css';
+import { MODEL_CATALOG, matchesModelCatalogEntry } from './model-catalog.js';
 
-const cards = [...document.querySelectorAll('.model-card')];
+const grid = document.querySelector('#model-grid');
 const search = document.querySelector('#model-search');
 const family = document.querySelector('#family-filter');
 const size = document.querySelector('#size-filter');
@@ -8,17 +9,67 @@ const task = document.querySelector('#task-filter');
 const count = document.querySelector('#result-count');
 const noResults = document.querySelector('#no-results');
 
+function renderCatalog() {
+  grid.replaceChildren();
+  for (const model of MODEL_CATALOG) {
+    const card = document.createElement('article');
+    card.className = 'model-card';
+    card.dataset.name = model.name;
+    card.dataset.family = model.family;
+    card.dataset.size = model.size;
+    card.dataset.task = model.task;
+
+    const top = document.createElement('div');
+    top.className = 'model-card-top';
+    const familyBadge = document.createElement('span');
+    familyBadge.className = `model-family family-${model.family}`;
+    familyBadge.textContent = model.family.toUpperCase();
+    const sizeBadge = document.createElement('span');
+    sizeBadge.className = 'size-badge';
+    sizeBadge.textContent = model.approximateSize;
+    top.append(familyBadge, sizeBadge);
+
+    const title = document.createElement('h3');
+    title.textContent = model.name;
+    const description = document.createElement('p');
+    description.className = 'model-description';
+    description.textContent = model.description;
+    const tags = document.createElement('div');
+    tags.className = 'model-tags';
+    for (const tagText of model.tags) {
+      const tag = document.createElement('span');
+      tag.textContent = tagText;
+      tags.append(tag);
+    }
+    const link = document.createElement('a');
+    link.className = 'download-link';
+    link.href = model.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Browse GGUF downloads ';
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '↗';
+    link.append(arrow);
+
+    card.append(top, title, description, tags, link);
+    grid.append(card);
+  }
+}
+
 function filterModels() {
   const query = search.value.trim().toLowerCase();
   let visibleCount = 0;
 
+  const cards = [...grid.querySelectorAll('.model-card')];
   for (const card of cards) {
-    const matches =
-      (!query || `${card.dataset.search} ${card.dataset.name}`.toLowerCase().includes(query)) &&
-      (family.value === 'all' || card.dataset.family === family.value) &&
-      (size.value === 'all' || card.dataset.size === size.value) &&
-      (task.value === 'all' || card.dataset.task === task.value);
-
+    const model = MODEL_CATALOG.find((entry) => entry.name === card.dataset.name);
+    const matches = model && matchesModelCatalogEntry(model, {
+      query,
+      family: family.value,
+      size: size.value,
+      task: task.value,
+    });
     card.hidden = !matches;
     if (matches) visibleCount += 1;
   }
@@ -37,8 +88,10 @@ document.querySelector('#reset-filters').addEventListener('click', () => {
   family.value = 'all';
   size.value = 'all';
   task.value = 'all';
+  renderCatalog();
   filterModels();
   search.focus();
 });
 
+renderCatalog();
 filterModels();

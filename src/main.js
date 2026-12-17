@@ -1,5 +1,6 @@
 import { Wllama } from '@wllama/wllama';
 import wasmUrl from '@wllama/wllama/esm/wasm/wllama.wasm?url';
+import { trimConversationToTokenBudget } from './chat-context.js';
 import './style.css';
 
 const elements = {
@@ -24,6 +25,7 @@ const elements = {
   startupOptions: document.querySelector('#startup-options'),
   tokensPerSecond: document.querySelector('#tokens-per-second'),
   speedStatus: document.querySelector('#speed-status'),
+  contextStatus: document.querySelector('#context-status'),
   chatFeed: document.querySelector('#chat-feed'),
   emptyState: document.querySelector('#empty-state'),
   chatForm: document.querySelector('#chat-form'),
@@ -32,6 +34,7 @@ const elements = {
   stopButton: document.querySelector('#stop-button'),
   exportChat: document.querySelector('#export-chat'),
   clearChat: document.querySelector('#clear-chat'),
+  promptSuggestion: document.querySelector('.prompt-suggestion'),
 };
 
 const engine = new Wllama({ default: wasmUrl }, { suppressNativeLog: true });
@@ -42,6 +45,7 @@ let selectedFileHandle = null;
 let rememberedFileHandle = null;
 let modelLoaded = false;
 let isGenerating = false;
+let isLoading = false;
 let activeAbortController = null;
 let conversation = [];
 
@@ -201,7 +205,12 @@ function setRuntimeStatus() {
     return;
   }
 
-  const webGpuAvailable = engine.isSupportWebGPU();
+  let webGpuAvailable = false;
+  try {
+    webGpuAvailable = engine.isSupportWebGPU();
+  } catch (error) {
+    console.warn('Could not determine WebGPU support.', error);
+  }
   elements.runtimeDot.classList.toggle('accelerated', webGpuAvailable);
   elements.runtimeLabel.textContent = webGpuAvailable
     ? 'WebGPU acceleration available'
@@ -231,8 +240,18 @@ function selectModel(file, fileHandle = null, isRemembered = false) {
   clearError();
 }
 
-function resetModelSelection() {
-  if (modelLoaded) return;
+async function resetModelSelection() {
+  if (isLoading || isGenerating) return;
+  if (modelLoaded) {
+    try {
+      await engine.exit();
+    } catch (error) {
+      console.error('Could not unload the selected model.', error);
+      showError(error instanceof Error ? error.message : 'Could not unload the model.');
+      return;
+    }
+  }
+  modelLoaded = false;
   selectedFile = null;
   selectedFileHandle = null;
   elements.fileInput.value = '';
@@ -242,6 +261,19 @@ function resetModelSelection() {
   elements.memoryCheck.hidden = true;
   elements.dropZone.hidden = false;
   elements.loadButton.disabled = true;
+  elements.removeModel.disabled = false;
+  elements.loadButton.textContent = 'Load model';
+  elements.loadButton.classList.remove('ready', 'loading');
+  elements.chatInput.disabled = true;
+  elements.chatInput.value = '';
+  elements.chatInput.placeholder = 'Load a model to begin…';
+  elements.sendButton.disabled = true;
+  elements.tokensPerSecond.textContent = '—';
+  elements.speedStatus.textContent = 'Waiting for chat';
+  elements.contextStatus.textContent = 'Context: 1,536 tokens';
+  elements.promptSuggestion?.setAttribute('disabled', '');
+  clearConversation();
+  setRuntimeStatus();
   clearError();
 }
 
@@ -302,6 +334,15 @@ function clearError() {
   document.querySelector('#error-notice')?.remove();
 }
 
+function clearConversation() {
+  conversation = [];
+  elements.chatFeed.querySelectorAll('.message').forEach((message) => message.remove());
+  elements.emptyState.hidden = false;
+  elements.clearChat.disabled = true;
+  elements.exportChat.disabled = true;
+  clearError();
+}
+
 function addMessage(role, text) {
   const message = document.createElement('article');
   message.className = `message message-${role}`;
@@ -320,6 +361,7 @@ function addMessage(role, text) {
 
 async function loadModel() {
   if (!selectedFile || modelLoaded) return;
+  isLoading = true;
   const warmup = document.querySelector('input[name="startup-mode"]:checked').value === 'fast-reply';
   const estimatedDuration = estimateLoadDuration(selectedFile, warmup);
   const loadStartedAt = Date.now();
@@ -327,6 +369,7 @@ async function loadModel() {
   elements.loadButton.disabled = true;
   elements.loadButton.classList.add('loading');
   elements.startupOptions.disabled = true;
+  elements.removeModel.disabled = true;
   elements.loadProgress.hidden = false;
   elements.loadStatus.textContent = warmup
     ? `Loading ${selectedFile.name} and warming up for a faster first reply…`
@@ -357,6 +400,8 @@ async function loadModel() {
     elements.chatInput.placeholder = 'Ask your model anything…';
     elements.chatInput.disabled = false;
     elements.clearChat.disabled = true;
+    elements.contextStatus.textContent = 'Context: 1,536 tokens; ~1,024 prompt tokens used';
+    elements.promptSuggestion?.removeAttribute('disabled');
     elements.runtimeDot.classList.add('accelerated');
     elements.runtimeLabel.textContent = 'Model ready on this device';
     elements.runtimeDetail.textContent = warmup
@@ -371,8 +416,10 @@ async function loadModel() {
     elements.startupOptions.disabled = false;
     setError(error instanceof Error ? error.message : 'The model could not be loaded.');
   } finally {
+    isLoading = false;
     window.clearInterval(etaTimer);
     elements.loadButton.classList.remove('loading');
+    elements.removeModel.disabled = false;
   }
 }
 
@@ -404,14 +451,15 @@ async function sendMessage(event) {
   let pendingText = '';
   let renderFrame = 0;
   let generatedChunks = 0;
+  let generatedTokenCount = 0;
   let firstTokenAt = 0;
   let speedTimer = 0;
 
-  function updateSpeed(isFinal = false) {
+  function updateSpeed(isFinal = false, measuredTokenCount = generatedChunks) {
     if (!firstTokenAt) return;
     const elapsedSeconds = (performance.now() - firstTokenAt) / 1000;
     if (elapsedSeconds <= 0) return;
-    elements.tokensPerSecond.textContent = (generatedChunks / elapsedSeconds).toFixed(1);
+    elements.tokensPerSecond.textContent = (measuredTokenCount / elapsedSeconds).toFixed(1);
     elements.speedStatus.textContent = isFinal ? 'Last response · estimate' : 'Generating · estimate';
   }
 
@@ -425,8 +473,9 @@ async function sendMessage(event) {
   }
 
   try {
+    const boundedMessages = await trimConversationToTokenBudget(conversation, engine);
     const stream = await engine.createChatCompletion({
-      messages: conversation,
+      messages: boundedMessages,
       stream: true,
       max_tokens: 512,
       temperature: 0.7,
@@ -451,7 +500,13 @@ async function sendMessage(event) {
     }
     if (renderFrame) cancelAnimationFrame(renderFrame);
     flushResponse();
-    updateSpeed(true);
+    try {
+      generatedTokenCount = (await engine.tokenize(assistantMessage.content)).length;
+    } catch (error) {
+      console.warn('Could not calculate exact output token count.', error);
+      generatedTokenCount = generatedChunks;
+    }
+    updateSpeed(true, generatedTokenCount);
     if (abortController.signal.aborted) elements.speedStatus.textContent = 'Response stopped';
   } catch (error) {
     if (renderFrame) cancelAnimationFrame(renderFrame);
@@ -550,12 +605,14 @@ elements.chatInput.addEventListener('keydown', (event) => {
 
 elements.clearChat.addEventListener('click', () => {
   if (isGenerating) return;
-  conversation = [];
-  elements.chatFeed.querySelectorAll('.message').forEach((message) => message.remove());
-  elements.emptyState.hidden = false;
-  elements.clearChat.disabled = true;
-  elements.exportChat.disabled = true;
-  clearError();
+  clearConversation();
+});
+
+elements.promptSuggestion.addEventListener('click', () => {
+  if (!modelLoaded || isGenerating) return;
+  elements.chatInput.value = 'What can you help me with?';
+  elements.chatInput.dispatchEvent(new Event('input'));
+  elements.chatInput.focus();
 });
 
 for (const eventName of ['dragenter', 'dragover']) {

@@ -17,6 +17,8 @@ The **Models** page has searchable filters for model family, approximate Q4 down
 
 ## Deploy to GitHub Pages
 
+The repository includes CI and GitHub Pages workflows. The Pages workflow builds and deploys `dist` automatically after pushes to `main`; enable Pages with **GitHub Actions** as the deployment source in repository settings.
+
 This project supports GitHub Pages **Deploy from a branch**. Build the production site into the repository root before pushing:
 
 ```sh
@@ -29,3 +31,10 @@ git push
 In **Settings → Pages**, select **Deploy from a branch**, branch `main`, and folder `/(root)`. GitHub Pages will then serve the generated site and its bundled WebAssembly runtime. Run `npm run publish:branch` again whenever you change the app.
 
 The site must be opened over HTTPS or localhost for browser features such as WebGPU. GitHub Pages provides HTTPS automatically.
+
+## Development checks
+
+```sh
+npm test
+npm run build
+```
