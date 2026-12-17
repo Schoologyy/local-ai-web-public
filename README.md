@@ -13,7 +13,7 @@ Open the local URL printed by Vite, choose your `.gguf` file, then load it. Befo
 
 You can stop a response or export a conversation as Markdown. In browsers that support the File System Access API, **Remember this file on this device** saves a local file reference in browser storage, not a copy of the model; reopening it may require granting file access again. The standard file picker and drag-and-drop continue to work in other browsers.
 
-The **Models** page has searchable filters for model family, approximate Q4 download size, and task. It includes lightweight and larger Qwen, Llama, Gemma, Phi, DeepSeek, and Mistral options. Each card directly downloads its Q4_K_M GGUF file without navigating away; Hugging Face hosts the model data.
+The **Models** page has searchable filters for model family, approximate Q4 download size, and task. It includes lightweight and larger Qwen, Llama, Gemma, Phi, DeepSeek, and Mistral options. Model links open Hugging Face GGUF file listings where you can choose and download a quantization.
 
 ## Deploy to GitHub Pages
 
