@@ -8,6 +8,8 @@ const size = document.querySelector('#size-filter');
 const task = document.querySelector('#task-filter');
 const count = document.querySelector('#result-count');
 const noResults = document.querySelector('#no-results');
+const cardsByName = new Map();
+let filterTimer = 0;
 
 function renderCatalog() {
   grid.replaceChildren();
@@ -54,6 +56,7 @@ function renderCatalog() {
 
     card.append(top, title, description, tags, link);
     grid.append(card);
+    cardsByName.set(model.name, card);
   }
 }
 
@@ -61,9 +64,8 @@ function filterModels() {
   const query = search.value.trim().toLowerCase();
   let visibleCount = 0;
 
-  const cards = [...grid.querySelectorAll('.model-card')];
-  for (const card of cards) {
-    const model = MODEL_CATALOG.find((entry) => entry.name === card.dataset.name);
+  for (const model of MODEL_CATALOG) {
+    const card = cardsByName.get(model.name);
     const matches = model && matchesModelCatalogEntry(model, {
       query,
       family: family.value,
@@ -78,8 +80,11 @@ function filterModels() {
   noResults.hidden = visibleCount > 0;
 }
 
-for (const filter of [search, family, size, task]) {
-  filter.addEventListener('input', filterModels);
+search.addEventListener('input', () => {
+  window.clearTimeout(filterTimer);
+  filterTimer = window.setTimeout(filterModels, 100);
+});
+for (const filter of [family, size, task]) {
   filter.addEventListener('change', filterModels);
 }
 
@@ -88,7 +93,6 @@ document.querySelector('#reset-filters').addEventListener('click', () => {
   family.value = 'all';
   size.value = 'all';
   task.value = 'all';
-  renderCatalog();
   filterModels();
   search.focus();
 });

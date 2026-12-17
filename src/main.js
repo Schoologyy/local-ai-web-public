@@ -1,6 +1,6 @@
 import { Wllama } from '@wllama/wllama';
 import wasmUrl from '@wllama/wllama/esm/wasm/wllama.wasm?url';
-import { splitThinkingText, trimConversationToTokenBudget } from './chat-context.js';
+import { createThinkingStreamParser, trimConversationToTokenBudget } from './chat-context.js';
 import './style.css';
 
 const elements = {
@@ -48,6 +48,18 @@ let isGenerating = false;
 let isLoading = false;
 let activeAbortController = null;
 let conversation = [];
+let webGpuSupported;
+
+function isWebGpuSupported() {
+  if (webGpuSupported !== undefined) return webGpuSupported;
+  try {
+    webGpuSupported = Boolean(engine.isSupportWebGPU());
+  } catch (error) {
+    console.warn('Could not determine WebGPU support.', error);
+    webGpuSupported = false;
+  }
+  return webGpuSupported;
+}
 
 function hasUnsavedPageState() {
   return isLoading
@@ -83,7 +95,7 @@ function formatRemainingTime(seconds) {
 }
 
 function estimateLoadDuration(file, warmup) {
-  const accelerator = engine.isSupportWebGPU() ? 'gpu' : 'cpu';
+  const accelerator = isWebGpuSupported() ? 'gpu' : 'cpu';
   const storageKey = `local-studio-load-rate-v1:${accelerator}:${warmup ? 'warm' : 'fast'}`;
   let secondsPerGiB = accelerator === 'gpu' ? 16 : 32;
   try {
@@ -98,7 +110,7 @@ function estimateLoadDuration(file, warmup) {
 }
 
 function recordLoadDuration(file, warmup, durationSeconds) {
-  const accelerator = engine.isSupportWebGPU() ? 'gpu' : 'cpu';
+  const accelerator = isWebGpuSupported() ? 'gpu' : 'cpu';
   const storageKey = `local-studio-load-rate-v1:${accelerator}:${warmup ? 'warm' : 'fast'}`;
   const sizeGiB = Math.max(file.size / (1024 ** 3), 0.25);
   const observedRate = Math.max(1, durationSeconds - (warmup ? 15 : 0)) / sizeGiB;
@@ -220,12 +232,7 @@ function setRuntimeStatus() {
     return;
   }
 
-  let webGpuAvailable = false;
-  try {
-    webGpuAvailable = engine.isSupportWebGPU();
-  } catch (error) {
-    console.warn('Could not determine WebGPU support.', error);
-  }
+  const webGpuAvailable = isWebGpuSupported();
   elements.runtimeDot.classList.toggle('accelerated', webGpuAvailable);
   elements.runtimeLabel.textContent = webGpuAvailable
     ? 'WebGPU acceleration available'
@@ -384,7 +391,7 @@ function addMessage(role, text) {
   message.append(content);
   elements.chatFeed.append(message);
   elements.emptyState.hidden = true;
-  message.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  elements.chatFeed.scrollTop = elements.chatFeed.scrollHeight;
   return content;
 }
 
@@ -477,9 +484,9 @@ async function sendMessage(event) {
   responseElement.append(responseText);
   const assistantMessage = { role: 'assistant', content: '' };
   conversation.push(assistantMessage);
-  let rawStreamText = '';
   let reasoningStreamText = '';
   let pendingAnswer = '';
+  let pendingThinking = '';
   let renderFrame = 0;
   let generatedChunks = 0;
   let generatedTokenCount = 0;
@@ -487,17 +494,14 @@ async function sendMessage(event) {
   let speedTimer = 0;
   const thinkingBlock = responseElement.parentElement.querySelector('.thinking-block');
   const thinkingContent = responseElement.parentElement.querySelector('.thinking-content');
+  const thinkingParser = createThinkingStreamParser();
 
-  function renderAssistantOutput(answer, thinking, keepOpen = true) {
+  function renderAssistantOutput(answer, thinking) {
     pendingAnswer = answer;
-    if (thinkingBlock) {
-      thinkingBlock.hidden = !thinking;
-      thinkingBlock.open = keepOpen && Boolean(thinking);
-      if (thinkingContent) thinkingContent.textContent = thinking;
-    }
+    pendingThinking = thinking;
   }
 
-  function updateSpeed(isFinal = false, measuredTokenCount = generatedChunks) {
+  function updateSpeed(isFinal = false, measuredTokenCount = generatedTokenCount || generatedChunks) {
     if (!firstTokenAt) return;
     const elapsedSeconds = (performance.now() - firstTokenAt) / 1000;
     if (elapsedSeconds <= 0) return;
@@ -508,8 +512,17 @@ async function sendMessage(event) {
   function flushResponse() {
     if (pendingAnswer !== responseText.textContent) {
       responseText.textContent = pendingAnswer;
-      elements.chatFeed.scrollTop = elements.chatFeed.scrollHeight;
     }
+    if (thinkingBlock) {
+      thinkingBlock.hidden = !pendingThinking;
+      if (pendingThinking) thinkingBlock.open = true;
+      if (thinkingContent && thinkingContent.textContent !== pendingThinking) {
+        thinkingContent.textContent = pendingThinking;
+      }
+    }
+    const chatFeed = elements.chatFeed;
+    const isNearBottom = chatFeed.scrollHeight - chatFeed.scrollTop - chatFeed.clientHeight < 80;
+    if (isNearBottom) chatFeed.scrollTop = chatFeed.scrollHeight;
     renderFrame = 0;
   }
 
@@ -525,13 +538,15 @@ async function sendMessage(event) {
     for await (const chunk of stream) {
       const token = chunk.choices?.[0]?.delta?.content;
       const delta = chunk.choices?.[0]?.delta;
+      if (typeof chunk.timings?.predicted_n === 'number' && chunk.timings.predicted_n > 0) {
+        generatedTokenCount = chunk.timings.predicted_n;
+      }
       const reasoning = delta?.reasoning_content
         ?? delta?.reasoning
         ?? delta?.analysis;
 
       if (typeof reasoning === 'string' && reasoning) {
         reasoningStreamText += reasoning;
-        assistantMessage.content += reasoning;
       }
       if (typeof token === 'string' && token) {
         if (!firstTokenAt) {
@@ -540,10 +555,7 @@ async function sendMessage(event) {
           speedTimer = window.setInterval(updateSpeed, 250);
         }
         generatedChunks += 1;
-        updateSpeed();
-        assistantMessage.content += token;
-        rawStreamText += token;
-        const parts = splitThinkingText(rawStreamText);
+        const parts = thinkingParser.push(token);
         renderAssistantOutput(parts.answer, reasoningStreamText || parts.thinking);
         if (!renderFrame) {
           renderFrame = requestAnimationFrame(flushResponse);
@@ -555,7 +567,7 @@ async function sendMessage(event) {
           elements.speedStatus.textContent = 'Thinking · estimate';
           speedTimer = window.setInterval(updateSpeed, 250);
         }
-        const parts = splitThinkingText(rawStreamText);
+        const parts = thinkingParser.push('');
         renderAssistantOutput(parts.answer, reasoningStreamText || parts.thinking);
         if (!renderFrame) {
           renderFrame = requestAnimationFrame(flushResponse);
@@ -564,12 +576,8 @@ async function sendMessage(event) {
     }
     if (renderFrame) cancelAnimationFrame(renderFrame);
     flushResponse();
-    try {
-      generatedTokenCount = (await engine.tokenize(assistantMessage.content)).length;
-    } catch (error) {
-      console.warn('Could not calculate exact output token count.', error);
-      generatedTokenCount = generatedChunks;
-    }
+    assistantMessage.content = pendingAnswer;
+    if (!generatedTokenCount) generatedTokenCount = generatedChunks;
     updateSpeed(true, generatedTokenCount);
     if (abortController.signal.aborted) elements.speedStatus.textContent = 'Response stopped';
   } catch (error) {

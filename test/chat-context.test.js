@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { splitThinkingText, trimConversationToTokenBudget } from '../src/chat-context.js';
+import { createThinkingStreamParser, splitThinkingText, trimConversationToTokenBudget } from '../src/chat-context.js';
+
+describe('createThinkingStreamParser', () => {
+  it('handles tags split across streamed chunks', () => {
+    const parser = createThinkingStreamParser();
+    let result = parser.push('<thi');
+    result = parser.push('nk>Plan');
+    result = parser.push(' this.</th');
+    result = parser.push('ink>Answer');
+
+    expect(result).toEqual({
+      thinking: 'Plan this.',
+      answer: 'Answer',
+    });
+  });
+});
 
 describe('splitThinkingText', () => {
   it('separates thinking tags from the final answer', () => {
