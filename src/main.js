@@ -49,6 +49,21 @@ let isLoading = false;
 let activeAbortController = null;
 let conversation = [];
 
+function hasUnsavedPageState() {
+  return isLoading
+    || isGenerating
+    || modelLoaded
+    || Boolean(selectedFile)
+    || conversation.length > 0
+    || Boolean(elements.chatInput.value.trim());
+}
+
+window.addEventListener('beforeunload', (event) => {
+  if (!hasUnsavedPageState()) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
+
 function formatBytes(bytes) {
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
   let value = bytes;
