@@ -1,6 +1,7 @@
 import { Wllama } from '@wllama/wllama';
 import wasmUrl from '@wllama/wllama/esm/wasm/wllama.wasm?url';
 import { createThinkingStreamParser, trimConversationToTokenBudget } from './chat-context.js';
+import { getComputeThreads } from './compute-profile.js';
 import './style.css';
 
 const elements = {
@@ -23,6 +24,8 @@ const elements = {
   runtimeLabel: document.querySelector('#runtime-label'),
   runtimeDetail: document.querySelector('#runtime-detail'),
   startupOptions: document.querySelector('#startup-options'),
+  computeOptions: document.querySelector('#compute-options'),
+  computeNote: document.querySelector('#compute-note'),
   tokensPerSecond: document.querySelector('#tokens-per-second'),
   speedStatus: document.querySelector('#speed-status'),
   contextStatus: document.querySelector('#context-status'),
@@ -59,6 +62,15 @@ function isWebGpuSupported() {
     webGpuSupported = false;
   }
   return webGpuSupported;
+}
+
+function updateComputeNote() {
+  const reportedCores = navigator.hardwareConcurrency || 1;
+  const mode = document.querySelector('input[name="compute-mode"]:checked').value;
+  const threads = getComputeThreads(mode, reportedCores);
+  elements.computeNote.textContent = mode === 'maximum'
+    ? `Requests all ${threads} logical CPU core${threads === 1 ? '' : 's'} reported by this browser.`
+    : `Requests ${threads} of ${reportedCores} reported logical CPU cores to leave headroom for other work.`;
 }
 
 function hasUnsavedPageState() {
@@ -284,6 +296,8 @@ async function resetModelSelection() {
   elements.dropZone.hidden = false;
   elements.loadButton.disabled = true;
   elements.removeModel.disabled = false;
+  elements.startupOptions.disabled = false;
+  elements.computeOptions.disabled = false;
   elements.loadButton.textContent = 'Load model';
   elements.loadButton.classList.remove('ready', 'loading');
   elements.chatInput.disabled = true;
@@ -399,12 +413,15 @@ async function loadModel() {
   if (!selectedFile || modelLoaded) return;
   isLoading = true;
   const warmup = document.querySelector('input[name="startup-mode"]:checked').value === 'fast-reply';
+  const computeMode = document.querySelector('input[name="compute-mode"]:checked').value;
+  const computeThreads = getComputeThreads(computeMode, navigator.hardwareConcurrency || 1);
   const estimatedDuration = estimateLoadDuration(selectedFile, warmup);
   const loadStartedAt = Date.now();
   clearError();
   elements.loadButton.disabled = true;
   elements.loadButton.classList.add('loading');
   elements.startupOptions.disabled = true;
+  elements.computeOptions.disabled = true;
   elements.removeModel.disabled = true;
   elements.loadProgress.hidden = false;
   elements.loadStatus.textContent = warmup
@@ -423,6 +440,7 @@ async function loadModel() {
   try {
     await engine.loadModel([selectedFile], {
       n_ctx: 1536,
+      n_threads: computeThreads,
       n_parallel: 1,
       cache_type_k: 'q8_0',
       cache_type_v: 'q8_0',
@@ -437,6 +455,9 @@ async function loadModel() {
     elements.chatInput.disabled = false;
     elements.clearChat.disabled = true;
     elements.contextStatus.textContent = 'Context: 1,536 tokens; ~1,024 prompt tokens used';
+    elements.computeNote.textContent = computeMode === 'maximum'
+      ? `Model loaded with a request for all ${computeThreads} logical CPU core${computeThreads === 1 ? '' : 's'}. RAM remains bounded to reduce crash risk.`
+      : `Model loaded with a request for ${computeThreads} CPU thread${computeThreads === 1 ? '' : 's'} to leave room for other work.`;
     elements.promptSuggestion?.removeAttribute('disabled');
     elements.runtimeDot.classList.add('accelerated');
     elements.runtimeLabel.textContent = 'Model ready on this device';
@@ -450,6 +471,7 @@ async function loadModel() {
     elements.loadButton.classList.remove('loading');
     elements.loadButton.disabled = false;
     elements.startupOptions.disabled = false;
+    elements.computeOptions.disabled = false;
     setError(error instanceof Error ? error.message : 'The model could not be loaded.');
   } finally {
     isLoading = false;
@@ -736,4 +758,8 @@ for (const eventName of ['dragleave', 'drop']) {
 }
 
 setRuntimeStatus();
+updateComputeNote();
+for (const option of document.querySelectorAll('input[name="compute-mode"]')) {
+  option.addEventListener('change', updateComputeNote);
+}
 void refreshRecentModelButton();

@@ -112,6 +112,26 @@
               </label>
             </fieldset>
 
+            <fieldset id="compute-options" class="startup-options">
+              <legend class="section-kicker">COMPUTE MODE</legend>
+              <label class="startup-choice">
+                <input type="radio" name="compute-mode" value="responsive" checked />
+                <span class="startup-choice-copy">
+                  <strong>Keep device responsive</strong>
+                  <small>Use fewer CPU threads so other apps have more room.</small>
+                </span>
+              </label>
+              <label class="startup-choice">
+                <input type="radio" name="compute-mode" value="maximum" />
+                <span class="startup-choice-copy">
+                  <strong>Maximum performance</strong>
+                  <small>Request all CPU cores reported by your browser; other work may slow down.</small>
+                </span>
+              </label>
+              <p id="compute-note" class="context-status" role="status"></p>
+              <p class="context-status">Web pages cannot reserve all system RAM. The model uses memory as needed; context and cache stay bounded to help prevent crashes.</p>
+            </fieldset>
+
             <div class="speed-card" aria-live="off">
               <div>
                 <span class="speed-label">GENERATION SPEED</span>
