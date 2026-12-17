@@ -306,7 +306,7 @@ async function resetModelSelection() {
   elements.sendButton.disabled = true;
   elements.tokensPerSecond.textContent = '—';
   elements.speedStatus.textContent = 'Waiting for chat';
-  elements.contextStatus.textContent = 'Context: 1,536 tokens';
+  elements.contextStatus.textContent = 'Context: 3,072 tokens';
   elements.promptSuggestion?.setAttribute('disabled', '');
   clearConversation();
   setRuntimeStatus();
@@ -439,11 +439,14 @@ async function loadModel() {
 
   try {
     await engine.loadModel([selectedFile], {
-      n_ctx: 1536,
+      n_ctx: 3072,
       n_threads: computeThreads,
       n_parallel: 1,
       cache_type_k: 'q8_0',
       cache_type_v: 'q8_0',
+      reasoning: true,
+      reasoning_format: 'deepseek',
+      reasoning_budget_tokens: -1,
       warmup,
     });
     recordLoadDuration(selectedFile, warmup, (Date.now() - loadStartedAt) / 1000);
@@ -454,7 +457,7 @@ async function loadModel() {
     elements.chatInput.placeholder = 'Ask your model anything…';
     elements.chatInput.disabled = false;
     elements.clearChat.disabled = true;
-    elements.contextStatus.textContent = 'Context: 1,536 tokens; ~1,024 prompt tokens used';
+    elements.contextStatus.textContent = 'Context: 3,072 tokens; ~896 prompt tokens reserved';
     elements.computeNote.textContent = computeMode === 'maximum'
       ? `Model loaded with a request for all ${computeThreads} logical CPU core${computeThreads === 1 ? '' : 's'}. RAM remains bounded to reduce crash risk.`
       : `Model loaded with a request for ${computeThreads} CPU thread${computeThreads === 1 ? '' : 's'} to leave room for other work.`;
@@ -581,11 +584,11 @@ async function sendMessage(event) {
   }
 
   try {
-    const boundedMessages = await trimConversationToTokenBudget(conversation, engine);
+    const boundedMessages = await trimConversationToTokenBudget(conversation, engine, 896);
     const stream = await engine.createChatCompletion({
       messages: boundedMessages,
       stream: true,
-      max_tokens: 512,
+      max_tokens: 2048,
       temperature: 0.7,
       abortSignal: abortController.signal,
     });
