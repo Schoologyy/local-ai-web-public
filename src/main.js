@@ -58,6 +58,8 @@ let activeAbortController = null;
 let conversation = [];
 let activeChatId = null;
 let activeChatSaved = false;
+let isolationWorkerFailed = false;
+let isolationReloadRequested = false;
 let webGpuSupported;
 
 function isWebGpuSupported() {
@@ -134,10 +136,65 @@ function updateComputeNote() {
     && typeof SharedArrayBuffer !== 'undefined';
   const threads = getComputeThreads(mode, reportedCores, supportsMultithreading);
   elements.computeNote.textContent = !supportsMultithreading
-    ? 'This browser or hosting environment does not enable threaded WebAssembly; inference will use one CPU thread.'
-    : mode === 'maximum'
-      ? `Requests all ${threads} logical CPU core${threads === 1 ? '' : 's'} reported by this browser.`
-      : `Requests ${threads} of ${reportedCores} reported logical CPU cores to leave headroom for other work.`;
+    ? isolationWorkerFailed
+      ? 'Threaded WebAssembly could not be enabled here; inference will use one CPU thread.'
+      : 'Preparing threaded WebAssembly support; this page may reload once. Until then, inference uses one CPU thread.'
+    : reportedCores <= 1
+      ? 'This browser reports one logical CPU core, so both modes use one thread.'
+      : mode === 'maximum'
+        ? `Requests all ${threads} logical CPU cores reported by this browser.`
+        : `Requests ${threads} of ${reportedCores} reported logical CPU cores to leave headroom for other work.`;
+}
+
+function reloadForThreadedWasm() {
+  if (window.crossOriginIsolated || isolationReloadRequested) return;
+  isolationReloadRequested = true;
+  if (hasUnsavedPageState()) {
+    elements.computeNote.textContent = 'Threaded WebAssembly is ready after a page reload. Finish or save your current work, then reload to enable it.';
+    return;
+  }
+  try {
+    if (window.sessionStorage.getItem('local-studio-coi-reload-v1')) return;
+    window.sessionStorage.setItem('local-studio-coi-reload-v1', '1');
+  } catch (error) {
+    isolationWorkerFailed = true;
+    console.warn('Could not prepare a reload for threaded WebAssembly.', error);
+    updateComputeNote();
+    return;
+  }
+  window.location.reload();
+}
+
+async function enableThreadedWasmWhenAvailable() {
+  if (window.crossOriginIsolated) {
+    try {
+      window.sessionStorage.removeItem('local-studio-coi-reload-v1');
+    } catch (error) {
+      console.warn('Could not clear the threaded WebAssembly reload marker.', error);
+    }
+    return;
+  }
+  if (!window.isSecureContext || !('serviceWorker' in navigator)) {
+    isolationWorkerFailed = true;
+    updateComputeNote();
+    return;
+  }
+
+  navigator.serviceWorker.addEventListener('controllerchange', reloadForThreadedWasm, { once: true });
+  try {
+    const workerUrl = new URL('./coi-serviceworker.js', document.baseURI);
+    const scope = new URL('./', document.baseURI).pathname;
+    const registration = await navigator.serviceWorker.register(workerUrl, { scope });
+    if (navigator.serviceWorker.controller) {
+      reloadForThreadedWasm();
+    } else if (registration.installing || registration.waiting || registration.active) {
+      updateComputeNote();
+    }
+  } catch (error) {
+    isolationWorkerFailed = true;
+    console.warn('Could not enable threaded WebAssembly.', error);
+    updateComputeNote();
+  }
 }
 
 function hasUnsavedPageState() {
@@ -695,10 +752,12 @@ async function loadModel() {
     elements.contextStatus.textContent = 'Context: 3,072 tokens; ~896 prompt tokens reserved';
     updateSpeedEstimate();
     elements.computeNote.textContent = !supportsMultithreading
-      ? 'This browser or hosting environment uses single-threaded WebAssembly. Other CPU activity remains available.'
-      : computeMode === 'maximum'
-      ? `Model loaded with a request for all ${computeThreads} logical CPU core${computeThreads === 1 ? '' : 's'}. RAM remains bounded to reduce crash risk.`
-      : `Model loaded with a request for ${computeThreads} CPU thread${computeThreads === 1 ? '' : 's'} to leave room for other work.`;
+      ? 'Threaded WebAssembly is unavailable, so either mode uses one CPU thread. Other CPU activity remains available.'
+      : (navigator.hardwareConcurrency || 1) <= 1
+        ? 'This browser reports one logical CPU core, so either mode uses one thread.'
+        : computeMode === 'maximum'
+          ? `Model loaded with a request for all ${computeThreads} logical CPU cores. Unload and reload to change modes.`
+          : `Model loaded with a request for ${computeThreads} CPU threads to leave room for other work. Unload and reload to change modes.`;
     elements.promptSuggestion?.removeAttribute('disabled');
     elements.runtimeDot.classList.add('accelerated');
     elements.runtimeLabel.textContent = 'Model ready on this device';
@@ -1053,6 +1112,7 @@ setRuntimeStatus();
 updateComputeNote();
 updateSpeedEstimate();
 void refreshSavedChats();
+void enableThreadedWasmWhenAvailable();
 for (const option of document.querySelectorAll('input[name="compute-mode"]')) {
   option.addEventListener('change', () => {
     updateComputeNote();
