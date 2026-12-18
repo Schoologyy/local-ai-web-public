@@ -11,6 +11,11 @@ describe('getComputeThreads', () => {
     expect(getComputeThreads('maximum', 8)).toBe(8);
   });
 
+  it('falls back to one thread when the browser cannot isolate threaded WebAssembly', () => {
+    expect(getComputeThreads('maximum', 8, false)).toBe(1);
+    expect(getComputeThreads('responsive', 8, false)).toBe(1);
+  });
+
   it('falls back to one thread for unknown core counts', () => {
     expect(getComputeThreads('maximum', 0)).toBe(1);
     expect(getComputeThreads('responsive', Number.NaN)).toBe(1);

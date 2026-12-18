@@ -67,10 +67,14 @@ function isWebGpuSupported() {
 function updateComputeNote() {
   const reportedCores = navigator.hardwareConcurrency || 1;
   const mode = document.querySelector('input[name="compute-mode"]:checked').value;
-  const threads = getComputeThreads(mode, reportedCores);
-  elements.computeNote.textContent = mode === 'maximum'
-    ? `Requests all ${threads} logical CPU core${threads === 1 ? '' : 's'} reported by this browser.`
-    : `Requests ${threads} of ${reportedCores} reported logical CPU cores to leave headroom for other work.`;
+  const supportsMultithreading = window.crossOriginIsolated
+    && typeof SharedArrayBuffer !== 'undefined';
+  const threads = getComputeThreads(mode, reportedCores, supportsMultithreading);
+  elements.computeNote.textContent = !supportsMultithreading
+    ? 'This browser or hosting environment does not enable threaded WebAssembly; inference will use one CPU thread.'
+    : mode === 'maximum'
+      ? `Requests all ${threads} logical CPU core${threads === 1 ? '' : 's'} reported by this browser.`
+      : `Requests ${threads} of ${reportedCores} reported logical CPU cores to leave headroom for other work.`;
 }
 
 function hasUnsavedPageState() {
@@ -241,6 +245,8 @@ function setRuntimeStatus() {
     elements.runtimeDot.classList.add('offline');
     elements.runtimeLabel.textContent = 'Browser not supported';
     elements.runtimeDetail.textContent = 'Use a recent browser with WebAssembly enabled.';
+    elements.fileInput.disabled = true;
+    elements.browseFiles.disabled = true;
     return;
   }
 
@@ -251,11 +257,15 @@ function setRuntimeStatus() {
     : 'Browser inference available';
   elements.runtimeDetail.textContent = webGpuAvailable
     ? 'Your model will run locally with WebGPU acceleration.'
-    : 'This browser will use your CPU. A recent Chrome or Edge is recommended.';
+    : 'This browser will use WebAssembly on the CPU. Current Safari, Chrome, Edge, and Firefox versions are supported.';
 }
 
 function selectModel(file, fileHandle = null, isRemembered = false) {
   if (!file) return;
+  if (typeof WebAssembly === 'undefined') {
+    showError('This browser does not support WebAssembly. Open the site in a current version of Safari, Chrome, Edge, or Firefox.');
+    return;
+  }
   if (!file.name.toLowerCase().endsWith('.gguf')) {
     showError('Choose a .gguf model file. Executables and batch files are not supported.');
     return;
@@ -414,7 +424,13 @@ async function loadModel() {
   isLoading = true;
   const warmup = document.querySelector('input[name="startup-mode"]:checked').value === 'fast-reply';
   const computeMode = document.querySelector('input[name="compute-mode"]:checked').value;
-  const computeThreads = getComputeThreads(computeMode, navigator.hardwareConcurrency || 1);
+  const supportsMultithreading = window.crossOriginIsolated
+    && typeof SharedArrayBuffer !== 'undefined';
+  const computeThreads = getComputeThreads(
+    computeMode,
+    navigator.hardwareConcurrency || 1,
+    supportsMultithreading,
+  );
   const estimatedDuration = estimateLoadDuration(selectedFile, warmup);
   const loadStartedAt = Date.now();
   clearError();
@@ -458,7 +474,9 @@ async function loadModel() {
     elements.chatInput.disabled = false;
     elements.clearChat.disabled = true;
     elements.contextStatus.textContent = 'Context: 3,072 tokens; ~896 prompt tokens reserved';
-    elements.computeNote.textContent = computeMode === 'maximum'
+    elements.computeNote.textContent = !supportsMultithreading
+      ? 'This browser or hosting environment uses single-threaded WebAssembly. Other CPU activity remains available.'
+      : computeMode === 'maximum'
       ? `Model loaded with a request for all ${computeThreads} logical CPU core${computeThreads === 1 ? '' : 's'}. RAM remains bounded to reduce crash risk.`
       : `Model loaded with a request for ${computeThreads} CPU thread${computeThreads === 1 ? '' : 's'} to leave room for other work.`;
     elements.promptSuggestion?.removeAttribute('disabled');
@@ -730,7 +748,11 @@ elements.chatInput.addEventListener('input', () => {
 elements.chatInput.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.shiftKey) {
     event.preventDefault();
+  if (typeof elements.chatForm.requestSubmit === 'function') {
     elements.chatForm.requestSubmit();
+  } else {
+    elements.sendButton.click();
+  }
   }
 });
 

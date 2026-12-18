@@ -15,6 +15,8 @@ Choose **Keep device responsive** to request about half of the CPU threads repor
 
 You can stop a response or export a conversation as Markdown. In browsers that support the File System Access API, **Remember this file on this device** saves a local file reference in browser storage, not a copy of the model; reopening it may require granting file access again. The standard file picker and drag-and-drop continue to work in other browsers.
 
+Use a current Safari, Chrome, Edge, or Firefox release on desktop or mobile. CPU WebAssembly is the fallback when WebGPU is unavailable. Browsers or hosting environments that do not enable cross-origin isolation will run single-threaded WebAssembly; the app reports this and keeps model loading/chat available. Performance and maximum usable model size still depend on device memory and browser limits, so support cannot be guaranteed for every device or OS.
+
 The **Models** page has searchable filters for model family, approximate Q4 download size, and task. It includes lightweight and larger Qwen, Llama, Gemma, Phi, DeepSeek, and Mistral options. Model links open Hugging Face GGUF file listings where you can choose and download a quantization.
 
 ## Deploy to GitHub Pages

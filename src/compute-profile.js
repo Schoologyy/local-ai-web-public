@@ -1,4 +1,5 @@
-export function getComputeThreads(mode, reportedCores = 1) {
+export function getComputeThreads(mode, reportedCores = 1, supportsMultithreading = true) {
+  if (!supportsMultithreading) return 1;
   const cores = Number.isFinite(reportedCores)
     ? Math.max(1, Math.floor(reportedCores))
     : 1;
