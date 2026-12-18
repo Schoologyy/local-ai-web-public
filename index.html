@@ -10,9 +10,9 @@
     <meta name="theme-color" content="#f5f4ef" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <title>Local Studio — private AI, on your device</title>
-    <script type="module" crossorigin src="./assets/main-BFl9-mjp.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/style-R2hNvdUw.js">
-    <link rel="stylesheet" crossorigin href="./assets/style-WJYH-jy-.css">
+    <script type="module" crossorigin src="./assets/main-DwQoBJG8.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/style-la_LUzTT.js">
+    <link rel="stylesheet" crossorigin href="./assets/style-CBmDdN_F.css">
   </head>
   <body>
     <div class="app-shell">
@@ -24,6 +24,8 @@
         <nav class="site-nav" aria-label="Main navigation">
           <a class="site-nav-link active" href="./" aria-current="page">Chat</a>
           <a class="site-nav-link" href="./models.html"><span class="nav-label-wide">Model Library</span><span class="nav-label-compact">Models</span></a>
+          <button id="open-blank-page" class="site-nav-link blank-page-button" type="button" aria-label="Open the full page in a blank tab">Blank</button>
+          <span id="blank-page-status" class="sr-only" role="status"></span>
         </nav>
         <div class="privacy-pill">
           <span class="privacy-dot"></span>
@@ -94,7 +96,7 @@
                 <span class="runtime-dot" id="runtime-dot"></span>
                 <span id="runtime-label">Checking browser support…</span>
               </div>
-              <p id="runtime-detail">WebGPU acceleration will be used when available.</p>
+              <p id="runtime-detail">WebGPU will accelerate supported devices; otherwise the browser uses CPU WebAssembly.</p>
             </div>
 
             <fieldset id="startup-options" class="startup-options">
@@ -115,13 +117,34 @@
               </label>
             </fieldset>
 
+            <fieldset id="compute-options" class="startup-options">
+              <legend class="section-kicker">COMPUTE MODE</legend>
+              <label class="startup-choice">
+                <input type="radio" name="compute-mode" value="responsive" checked />
+                <span class="startup-choice-copy">
+                  <strong>Keep device responsive</strong>
+                  <small>Use fewer CPU threads so other apps have more room.</small>
+                </span>
+              </label>
+              <label class="startup-choice">
+                <input type="radio" name="compute-mode" value="maximum" />
+                <span class="startup-choice-copy">
+                  <strong>Maximum performance</strong>
+                  <small>Request all CPU cores reported by your browser; other work may slow down.</small>
+                </span>
+              </label>
+              <p id="compute-note" class="context-status" role="status"></p>
+              <p class="context-status">Web pages cannot reserve all system RAM. The model uses memory as needed; context and cache stay bounded to help prevent crashes.</p>
+            </fieldset>
+
             <div class="speed-card" aria-live="off">
               <div>
-                <span class="speed-label">GENERATION SPEED</span>
+                <span class="speed-label">TOKENS PER SECOND</span>
                 <span id="speed-status" class="speed-status" role="status" aria-live="polite">Waiting for chat</span>
               </div>
               <strong><span id="tokens-per-second">—</span><small>tok/s</small></strong>
             </div>
+            <p id="context-status" class="context-status" role="status">Context: 3,072 tokens</p>
 
             <button id="load-button" class="primary-button" type="button" disabled>
               Load model <span aria-hidden="true">↗</span>
@@ -151,19 +174,26 @@
                 <h2>Conversation</h2>
               </div>
               <div class="chat-actions">
+                <label class="sr-only" for="chat-history">Open a saved chat</label>
+                <select id="chat-history" class="chat-history" disabled>
+                  <option value="">Previous chats</option>
+                </select>
+                <button id="new-chat" class="clear-button" type="button">New chat</button>
+                <button id="delete-saved-chat" class="clear-button" type="button" disabled>Delete saved</button>
                 <button id="export-chat" class="clear-button" type="button" disabled>Export</button>
                 <button id="clear-chat" class="clear-button" type="button" disabled>Clear chat</button>
               </div>
             </div>
+            <p id="chat-history-status" class="chat-history-status" role="status">Loading saved chats…</p>
 
-            <div id="chat-feed" class="chat-feed" aria-live="polite">
+            <div id="chat-feed" class="chat-feed" role="log" aria-live="off">
               <div id="empty-state" class="empty-state">
                 <div class="sparkle" aria-hidden="true">✳</div>
                 <h3>A little room for big ideas.</h3>
                 <p>Load a model to start a private conversation.</p>
                 <div class="example-prompt">
                   <span>TRY ASKING</span>
-                  <button class="prompt-suggestion" type="button" disabled>
+                  <button id="prompt-suggestion" class="prompt-suggestion" type="button" disabled>
                     “What can you help me with?”
                     <span aria-hidden="true">↗</span>
                   </button>

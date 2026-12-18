@@ -10,9 +10,9 @@
     <meta name="theme-color" content="#f5f4ef" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <title>Browse GGUF models — Local Studio</title>
-    <script type="module" crossorigin src="./assets/models-w8w8WFj4.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/style-R2hNvdUw.js">
-    <link rel="stylesheet" crossorigin href="./assets/style-WJYH-jy-.css">
+    <script type="module" crossorigin src="./assets/models-Dof0N_1X.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/style-la_LUzTT.js">
+    <link rel="stylesheet" crossorigin href="./assets/style-CBmDdN_F.css">
   </head>
   <body>
     <div class="app-shell">
@@ -24,6 +24,8 @@
         <nav class="site-nav" aria-label="Main navigation">
           <a class="site-nav-link" href="./">Chat</a>
           <a class="site-nav-link active" href="./models.html" aria-current="page"><span class="nav-label-wide">Model Library</span><span class="nav-label-compact">Models</span></a>
+          <button id="open-blank-page" class="site-nav-link blank-page-button" type="button" aria-label="Open the full page in a blank tab">Blank</button>
+          <span id="blank-page-status" class="sr-only" role="status"></span>
         </nav>
         <div class="privacy-pill">
           <span class="privacy-dot"></span>
@@ -69,6 +71,7 @@
                 <option value="phi">Phi</option>
                 <option value="deepseek">DeepSeek</option>
                 <option value="mistral">Mistral</option>
+                <option value="smollm">SmolLM</option>
               </select>
             </label>
             <label class="filter-control">
@@ -95,7 +98,9 @@
           <p class="catalog-note">
             Sizes are approximate Q4_K_M downloads. The model pages also offer
             other quantizations; choose Q4_K_M for a good size/quality balance.
-            Leave extra RAM free for the browser and context.
+            Leave extra RAM free for the browser and context. Recent model
+            architectures may require a newer runtime than this browser app
+            includes; very large models may exceed browser memory limits.
           </p>
 
           <div class="model-grid" id="model-grid">
@@ -107,7 +112,7 @@
               <h3>Qwen3 0.6B</h3>
               <p class="model-description">A tiny, quick starter for simple questions and everyday chat.</p>
               <div class="model-tags"><span>Lightweight</span><span>General chat</span></div>
-              <a class="download-link" href="https://huggingface.co/bartowski/Qwen3-0.6B-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen3%200.6B%20GGUF" target="_blank" rel="noopener noreferrer">
                 Browse GGUF downloads <span aria-hidden="true">↗</span>
               </a>
             </article>
@@ -120,7 +125,46 @@
               <h3>Qwen3 1.7B</h3>
               <p class="model-description">A compact general-purpose model with a useful quality-to-size balance.</p>
               <div class="model-tags"><span>Everyday chat</span><span>Multilingual</span></div>
-              <a class="download-link" href="https://huggingface.co/bartowski/Qwen3-1.7B-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen3%201.7B%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Qwen2.5 Coder 1.5B Instruct" data-family="qwen" data-size="medium" data-task="coding" data-search="qwen qwen2.5 coder 1.5b instruct programming code">
+              <div class="model-card-top">
+                <span class="model-family family-qwen">QWEN</span>
+                <span class="size-badge">~1.0 GB · Q4</span>
+              </div>
+              <h3>Qwen2.5 Coder 1.5B Instruct</h3>
+              <p class="model-description">A compact coding assistant for code generation and programming questions.</p>
+              <div class="model-tags"><span>Coding</span><span>Compact</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen2.5%20Coder%201.5B%20Instruct%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Qwen2.5 Coder 7B Instruct" data-family="qwen" data-size="large" data-task="coding" data-search="qwen qwen2.5 coder 7b instruct programming code">
+              <div class="model-card-top">
+                <span class="model-family family-qwen">QWEN</span>
+                <span class="size-badge">~4.7 GB · Q4</span>
+              </div>
+              <h3>Qwen2.5 Coder 7B Instruct</h3>
+              <p class="model-description">A more capable coding model for programming help, code completion, and debugging.</p>
+              <div class="model-tags"><span>Coding</span><span>Higher memory</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen2.5%20Coder%207B%20Instruct%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Qwen2.5 3B Instruct" data-family="qwen" data-size="medium" data-task="general" data-search="qwen qwen2.5 3b instruct chat writing">
+              <div class="model-card-top">
+                <span class="model-family family-qwen">QWEN</span>
+                <span class="size-badge">~1.9 GB · Q4</span>
+              </div>
+              <h3>Qwen2.5 3B Instruct</h3>
+              <p class="model-description">A small instruction model for general chat, writing, and everyday tasks.</p>
+              <div class="model-tags"><span>General chat</span><span>3B parameters</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen2.5%203B%20Instruct%20GGUF" target="_blank" rel="noopener noreferrer">
                 Browse GGUF downloads <span aria-hidden="true">↗</span>
               </a>
             </article>
@@ -133,7 +177,7 @@
               <h3>Qwen3 4B Thinking</h3>
               <p class="model-description">A reasoning-focused option for harder, multi-step questions.</p>
               <div class="model-tags"><span>Reasoning</span><span>More capable</span></div>
-              <a class="download-link" href="https://huggingface.co/bartowski/Qwen3-4B-Thinking-2507-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen3%204B%20Thinking%20GGUF" target="_blank" rel="noopener noreferrer">
                 Browse GGUF downloads <span aria-hidden="true">↗</span>
               </a>
             </article>
@@ -146,7 +190,7 @@
               <h3>Qwen3 4B Instruct</h3>
               <p class="model-description">An instruction-tuned 4B model for general questions and everyday tasks.</p>
               <div class="model-tags"><span>General chat</span><span>Instructions</span></div>
-              <a class="download-link" href="https://huggingface.co/bartowski/Qwen3-4B-Instruct-2507-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen3%204B%20Instruct%20GGUF" target="_blank" rel="noopener noreferrer">
                 Browse GGUF downloads <span aria-hidden="true">↗</span>
               </a>
             </article>
@@ -159,7 +203,85 @@
               <h3>Qwen3 8B</h3>
               <p class="model-description">A larger general and reasoning model; allow extra memory for browser and context.</p>
               <div class="model-tags"><span>Reasoning</span><span>Higher memory</span></div>
-              <a class="download-link" href="https://huggingface.co/bartowski/Qwen3-8B-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen3%208B%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Qwen3 14B Thinking" data-family="qwen" data-size="large" data-task="reasoning" data-search="qwen qwen3 14b gguf thinking reasoning deep research multi-step analysis">
+              <div class="model-card-top">
+                <span class="model-family family-qwen">QWEN</span>
+                <span class="size-badge">~9.0 GB · Q4</span>
+              </div>
+              <h3>Qwen3 14B Thinking</h3>
+              <p class="model-description">A stronger local model for multi-step analysis and synthesizing sources you provide. It does not browse the web.</p>
+              <div class="model-tags"><span>Deep research</span><span>High memory</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen3%2014B%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Qwen3.5 2B" data-family="qwen" data-size="medium" data-task="general" data-search="qwen qwen3.5 2b gguf instruct">
+              <div class="model-card-top">
+                <span class="model-family family-qwen">QWEN</span>
+                <span class="size-badge">~1.3 GB · Q4</span>
+              </div>
+              <h3>Qwen3.5 2B</h3>
+              <p class="model-description">A newer compact Qwen model for everyday chat and lighter devices.</p>
+              <div class="model-tags"><span>New generation</span><span>Compact</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen3.5%202B%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Qwen3.5 4B" data-family="qwen" data-size="large" data-task="reasoning" data-search="qwen qwen3.5 4b gguf instruct reasoning">
+              <div class="model-card-top">
+                <span class="model-family family-qwen">QWEN</span>
+                <span class="size-badge">~2.7 GB · Q4</span>
+              </div>
+              <h3>Qwen3.5 4B</h3>
+              <p class="model-description">A newer mid-sized Qwen model for more capable chat and multi-step tasks.</p>
+              <div class="model-tags"><span>New generation</span><span>Reasoning</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen3.5%204B%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Qwen3.5 9B" data-family="qwen" data-size="large" data-task="reasoning" data-search="qwen qwen3.5 9b gguf instruct reasoning">
+              <div class="model-card-top">
+                <span class="model-family family-qwen">QWEN</span>
+                <span class="size-badge">~6.0 GB · Q4</span>
+              </div>
+              <h3>Qwen3.5 9B</h3>
+              <p class="model-description">A newer, more capable model; allow plenty of free memory for the browser and context.</p>
+              <div class="model-tags"><span>New generation</span><span>High memory</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen3.5%209B%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Qwen3.8 27B" data-family="qwen" data-size="large" data-task="reasoning" data-search="qwen qwen3.8 27b gguf">
+              <div class="model-card-top">
+                <span class="model-family family-qwen">QWEN</span>
+                <span class="size-badge">~17 GB · Q4</span>
+              </div>
+              <h3>Qwen3.8 27B</h3>
+              <p class="model-description">A high-capacity recent model for demanding tasks; far beyond typical browser memory budgets.</p>
+              <div class="model-tags"><span>New generation</span><span>Very high memory</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen3.8%2027B%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Qwen4 35B-A3B" data-family="qwen" data-size="large" data-task="reasoning" data-search="qwen qwen4 35b a3b gguf mixture experts">
+              <div class="model-card-top">
+                <span class="model-family family-qwen">QWEN</span>
+                <span class="size-badge">~22 GB · Q4</span>
+              </div>
+              <h3>Qwen4 35B-A3B</h3>
+              <p class="model-description">A recent mixture-of-experts model. Despite using 3B active parameters, the full quantized weights require substantial memory.</p>
+              <div class="model-tags"><span>New generation</span><span>MoE · Very high memory</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=Qwen4%2035B-A3B%20GGUF" target="_blank" rel="noopener noreferrer">
                 Browse GGUF downloads <span aria-hidden="true">↗</span>
               </a>
             </article>
@@ -172,7 +294,33 @@
               <h3>DeepSeek R1 Distill 1.5B</h3>
               <p class="model-description">A compact reasoning model distilled from DeepSeek R1.</p>
               <div class="model-tags"><span>Reasoning</span><span>Compact</span></div>
-              <a class="download-link" href="https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+              <a class="download-link" href="https://huggingface.co/models?search=DeepSeek%20R1%20Distill%201.5B%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="DeepSeek R1 Distill Qwen 7B" data-family="deepseek" data-size="large" data-task="reasoning" data-search="deepseek r1 distill qwen 7b reasoning math">
+              <div class="model-card-top">
+                <span class="model-family family-deepseek">DEEPSEEK</span>
+                <span class="size-badge">~4.7 GB · Q4</span>
+              </div>
+              <h3>DeepSeek R1 Distill Qwen 7B</h3>
+              <p class="model-description">A stronger reasoning model for multi-step questions; allow extra memory for browser and context.</p>
+              <div class="model-tags"><span>Reasoning</span><span>Higher memory</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=DeepSeek%20R1%20Distill%20Qwen%207B%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="DeepSeek R1 Distill Llama 8B" data-family="deepseek" data-size="large" data-task="reasoning" data-search="deepseek r1 distill llama 8b reasoning">
+              <div class="model-card-top">
+                <span class="model-family family-deepseek">DEEPSEEK</span>
+                <span class="size-badge">~5.0 GB · Q4</span>
+              </div>
+              <h3>DeepSeek R1 Distill Llama 8B</h3>
+              <p class="model-description">An 8B reasoning model suited to complex questions, with substantial memory requirements.</p>
+              <div class="model-tags"><span>Reasoning</span><span>Higher memory</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=DeepSeek%20R1%20Distill%20Llama%208B%20GGUF" target="_blank" rel="noopener noreferrer">
                 Browse GGUF downloads <span aria-hidden="true">↗</span>
               </a>
             </article>
@@ -185,7 +333,20 @@
               <h3>Llama 3.2 1B Instruct</h3>
               <p class="model-description">A small instruction-following assistant for quick, everyday tasks.</p>
               <div class="model-tags"><span>Lightweight</span><span>General chat</span></div>
-              <a class="download-link" href="https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+              <a class="download-link" href="https://huggingface.co/models?search=Llama%203.2%201B%20Instruct%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Llama 3.2 3B Instruct" data-family="llama" data-size="medium" data-task="general" data-search="meta llama 3.2 3b instruct assistant chat">
+              <div class="model-card-top">
+                <span class="model-family family-llama">LLAMA</span>
+                <span class="size-badge">~2.0 GB · Q4</span>
+              </div>
+              <h3>Llama 3.2 3B Instruct</h3>
+              <p class="model-description">A stronger compact assistant for chat and instruction-following tasks.</p>
+              <div class="model-tags"><span>General chat</span><span>3B parameters</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=Llama%203.2%203B%20Instruct%20GGUF" target="_blank" rel="noopener noreferrer">
                 Browse GGUF downloads <span aria-hidden="true">↗</span>
               </a>
             </article>
@@ -198,7 +359,7 @@
               <h3>Llama 3.1 8B Instruct</h3>
               <p class="model-description">A versatile instruction-following assistant; needs plenty of available RAM.</p>
               <div class="model-tags"><span>General chat</span><span>Higher memory</span></div>
-              <a class="download-link" href="https://huggingface.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+              <a class="download-link" href="https://huggingface.co/models?search=Llama%203.1%208B%20Instruct%20GGUF" target="_blank" rel="noopener noreferrer">
                 Browse GGUF downloads <span aria-hidden="true">↗</span>
               </a>
             </article>
@@ -211,7 +372,20 @@
               <h3>Gemma 3 1B IT</h3>
               <p class="model-description">A lightweight instruction-tuned model for chat and summaries.</p>
               <div class="model-tags"><span>Summaries</span><span>General chat</span></div>
-              <a class="download-link" href="https://huggingface.co/bartowski/gemma-3-1b-it-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+              <a class="download-link" href="https://huggingface.co/models?search=Gemma%203%201B%20IT%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="Gemma 3 270M IT" data-family="gemma" data-size="small" data-task="general" data-search="google gemma 3 270m it instruction tuned">
+              <div class="model-card-top">
+                <span class="model-family family-gemma">GEMMA</span>
+                <span class="size-badge">~0.3 GB · Q4</span>
+              </div>
+              <h3>Gemma 3 270M IT</h3>
+              <p class="model-description">An extra-small model for simple prompts and lightweight text tasks.</p>
+              <div class="model-tags"><span>Very lightweight</span><span>General chat</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=Gemma%203%20270M%20IT%20GGUF" target="_blank" rel="noopener noreferrer">
                 Browse GGUF downloads <span aria-hidden="true">↗</span>
               </a>
             </article>
@@ -224,7 +398,7 @@
               <h3>Gemma 3 4B IT</h3>
               <p class="model-description">A mid-sized instruction-tuned model for chat and everyday assistance.</p>
               <div class="model-tags"><span>General chat</span><span>4B parameters</span></div>
-              <a class="download-link" href="https://huggingface.co/bartowski/gemma-3-4b-it-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+              <a class="download-link" href="https://huggingface.co/models?search=Gemma%203%204B%20IT%20GGUF" target="_blank" rel="noopener noreferrer">
                 Browse GGUF downloads <span aria-hidden="true">↗</span>
               </a>
             </article>
@@ -237,7 +411,7 @@
               <h3>Mistral 7B Instruct</h3>
               <p class="model-description">A capable instruction model for general help and code-related questions.</p>
               <div class="model-tags"><span>Coding</span><span>Higher memory</span></div>
-              <a class="download-link" href="https://huggingface.co/bartowski/Mistral-7B-Instruct-v0.3-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+              <a class="download-link" href="https://huggingface.co/models?search=Mistral%207B%20Instruct%20GGUF" target="_blank" rel="noopener noreferrer">
                 Browse GGUF downloads <span aria-hidden="true">↗</span>
               </a>
             </article>
@@ -250,7 +424,20 @@
               <h3>Phi-4 Mini Instruct</h3>
               <p class="model-description">A compact model suited to coding help and structured instructions.</p>
               <div class="model-tags"><span>Coding</span><span>Instructions</span></div>
-              <a class="download-link" href="https://huggingface.co/bartowski/Phi-4-mini-instruct-GGUF/tree/main" target="_blank" rel="noopener noreferrer">
+              <a class="download-link" href="https://huggingface.co/models?search=Phi-4%20Mini%20Instruct%20GGUF" target="_blank" rel="noopener noreferrer">
+                Browse GGUF downloads <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="model-card" data-name="SmolLM2 1.7B Instruct" data-family="smollm" data-size="medium" data-task="general" data-search="huggingface smollm2 1.7b instruct chat">
+              <div class="model-card-top">
+                <span class="model-family family-smollm">SMOLLM</span>
+                <span class="size-badge">~1.1 GB · Q4</span>
+              </div>
+              <h3>SmolLM2 1.7B Instruct</h3>
+              <p class="model-description">A small instruction model for quick chat and everyday writing tasks.</p>
+              <div class="model-tags"><span>Lightweight</span><span>General chat</span></div>
+              <a class="download-link" href="https://huggingface.co/models?search=SmolLM2%201.7B%20Instruct%20GGUF" target="_blank" rel="noopener noreferrer">
                 Browse GGUF downloads <span aria-hidden="true">↗</span>
               </a>
             </article>

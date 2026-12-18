@@ -3,6 +3,7 @@ import { cpSync, rmSync, writeFileSync } from 'node:fs';
 rmSync('assets', { recursive: true, force: true });
 cpSync('dist/assets', 'assets', { recursive: true });
 cpSync('dist/favicon.svg', 'favicon.svg');
+cpSync('dist/coi-serviceworker.js', 'coi-serviceworker.js');
 cpSync('dist/index.html', 'index.html');
 cpSync('dist/models.html', 'models.html');
 writeFileSync('.nojekyll', '');

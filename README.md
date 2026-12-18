@@ -29,7 +29,7 @@ This project supports GitHub Pages **Deploy from a branch**. Build the productio
 
 ```sh
 npm run publish:branch
-git add index.html models.html assets favicon.svg .nojekyll
+git add index.html models.html assets favicon.svg coi-serviceworker.js .nojekyll
 git commit -m "Build website for GitHub Pages"
 git push
 ```
