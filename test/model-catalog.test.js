@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { matchesModelCatalogEntry } from '../src/model-catalog.js';
+import {
+  getHuggingFaceSearchUrl,
+  matchesModelCatalogEntry,
+} from '../src/model-catalog.js';
+
+describe('getHuggingFaceSearchUrl', () => {
+  it('searches Hugging Face for the named model in GGUF format', () => {
+    const url = new URL(getHuggingFaceSearchUrl('Qwen3 4B Thinking'));
+
+    expect(url.origin).toBe('https://huggingface.co');
+    expect(url.pathname).toBe('/models');
+    expect(url.searchParams.get('search')).toBe('Qwen3 4B Thinking GGUF');
+  });
+});
 
 describe('matchesModelCatalogEntry', () => {
   const model = {

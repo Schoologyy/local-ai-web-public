@@ -1,5 +1,9 @@
 import './style.css';
-import { MODEL_CATALOG, matchesModelCatalogEntry } from './model-catalog.js';
+import {
+  MODEL_CATALOG,
+  getHuggingFaceSearchUrl,
+  matchesModelCatalogEntry,
+} from './model-catalog.js';
 
 const grid = document.querySelector('#model-grid');
 const search = document.querySelector('#model-search');
@@ -45,7 +49,7 @@ function renderCatalog() {
     }
     const link = document.createElement('a');
     link.className = 'download-link';
-    link.href = model.url;
+    link.href = getHuggingFaceSearchUrl(model.name);
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = 'Browse GGUF downloads ';
