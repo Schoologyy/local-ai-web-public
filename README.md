@@ -19,7 +19,7 @@ You can stop a response, export a conversation as Markdown, and revisit complete
 
 Use a current Safari, Chrome, Edge, or Firefox release on desktop or mobile. CPU WebAssembly is the fallback when WebGPU is unavailable. Browsers or hosting environments that do not enable cross-origin isolation will run single-threaded WebAssembly; the app reports this and keeps model loading/chat available. Performance and maximum usable model size still depend on device memory and browser limits, so support cannot be guaranteed for every device or OS.
 
-The **Models** page has searchable filters for model family, approximate Q4 download size, and task. It includes lightweight and larger Qwen, Llama, Gemma, Phi, DeepSeek, and Mistral options. Model links search Hugging Face for the named GGUF model so you can choose an available repository and quantization.
+The **Models** page has searchable filters for model family, approximate Q4 download size, and task. It includes lightweight and larger Qwen, Llama, Gemma, Phi, DeepSeek, and Mistral options, including Qwen3 14B for deeper analysis of sources you provide. Local models do not browse the web, and the 14B model requires substantial free memory. Model links search Hugging Face for the named GGUF model so you can choose an available repository and quantization.
 
 ## Deploy to GitHub Pages
 

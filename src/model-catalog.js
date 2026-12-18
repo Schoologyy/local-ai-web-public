@@ -35,6 +35,11 @@ export const MODEL_CATALOG = [
     tags: ['Reasoning', 'Higher memory'], search: 'qwen qwen3 8b reasoning advanced chat',
   },
   {
+    name: 'Qwen3 14B Thinking', family: 'qwen', size: 'large', task: 'reasoning',
+    approximateSize: '~9.0 GB · Q4', description: 'A stronger local model for multi-step analysis and synthesizing sources you provide. It does not browse the web.',
+    tags: ['Deep research', 'High memory'], search: 'qwen qwen3 14b gguf thinking reasoning',
+  },
+  {
     name: 'DeepSeek R1 Distill 1.5B', family: 'deepseek', size: 'medium', task: 'reasoning',
     approximateSize: '~1.1 GB · Q4', description: 'A compact reasoning model distilled from DeepSeek R1.',
     tags: ['Reasoning', 'Compact'], search: 'deepseek r1 distill qwen 1.5b reasoning math',

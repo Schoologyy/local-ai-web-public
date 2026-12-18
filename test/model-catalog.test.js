@@ -1,8 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MODEL_CATALOG,
   getHuggingFaceSearchUrl,
   matchesModelCatalogEntry,
 } from '../src/model-catalog.js';
+
+describe('research model catalog entry', () => {
+  it('includes Qwen3 14B as a large reasoning model', () => {
+    const model = MODEL_CATALOG.find((entry) => entry.name === 'Qwen3 14B Thinking');
+
+    expect(model).toBeDefined();
+    expect(model.size).toBe('large');
+    expect(model.task).toBe('reasoning');
+    expect(model.tags).toContain('Deep research');
+    expect(getHuggingFaceSearchUrl(model.name)).toContain('Qwen3+14B+Thinking+GGUF');
+  });
+});
 
 describe('getHuggingFaceSearchUrl', () => {
   it('searches Hugging Face for the named model in GGUF format', () => {
