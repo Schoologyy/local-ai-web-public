@@ -40,6 +40,17 @@ describe('new model generation entries', () => {
   });
 });
 
+describe('additional high-capacity model entries', () => {
+  it('includes deeper reasoning and larger general models', () => {
+    const names = MODEL_CATALOG.map((model) => model.name);
+
+    expect(names).toContain('DeepSeek R1 Distill Qwen 14B');
+    expect(names).toContain('Gemma 3 12B IT');
+    expect(names).toContain('Gemma 3 27B IT');
+    expect(names).toContain('Phi-4 14B Instruct');
+  });
+});
+
 describe('getHuggingFaceSearchUrl', () => {
   it('searches Hugging Face for the named model in GGUF format', () => {
     const url = new URL(getHuggingFaceSearchUrl('Qwen3 4B Thinking'));

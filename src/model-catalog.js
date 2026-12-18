@@ -85,6 +85,11 @@ export const MODEL_CATALOG = [
     tags: ['Reasoning', 'Higher memory'], search: 'deepseek r1 distill llama 8b reasoning',
   },
   {
+    name: 'DeepSeek R1 Distill Qwen 14B', family: 'deepseek', size: 'large', task: 'reasoning',
+    approximateSize: '~8.5 GB · Q4', description: 'A larger reasoning model for challenging multi-step problems; allow substantial memory for the model and context.',
+    tags: ['Reasoning', 'High memory'], search: 'deepseek r1 distill qwen 14b reasoning math',
+  },
+  {
     name: 'Llama 3.2 1B Instruct', family: 'llama', size: 'small', task: 'general',
     approximateSize: '~0.8 GB · Q4', description: 'A small instruction-following assistant for quick, everyday tasks.',
     tags: ['Lightweight', 'General chat'], search: 'meta llama 3.2 1b instruct lightweight everyday assistant chat',
@@ -115,6 +120,16 @@ export const MODEL_CATALOG = [
     tags: ['General chat', '4B parameters'], search: 'google gemma 3 4b it instruction tuned chat',
   },
   {
+    name: 'Gemma 3 12B IT', family: 'gemma', size: 'large', task: 'general',
+    approximateSize: '~7.3 GB · Q4', description: 'A larger Gemma model for stronger chat and summarization; needs plenty of free memory.',
+    tags: ['General chat', 'High memory'], search: 'google gemma 3 12b it instruction tuned',
+  },
+  {
+    name: 'Gemma 3 27B IT', family: 'gemma', size: 'large', task: 'general',
+    approximateSize: '~16 GB · Q4', description: 'A high-capacity Gemma model for demanding tasks; the download and runtime memory are beyond most devices.',
+    tags: ['General chat', 'Very high memory'], search: 'google gemma 3 27b it instruction tuned',
+  },
+  {
     name: 'Mistral 7B Instruct', family: 'mistral', size: 'large', task: 'coding',
     approximateSize: '~4.4 GB · Q4', description: 'A capable instruction model for general help and code-related questions.',
     tags: ['Coding', 'Higher memory'], search: 'mistral 7b instruct v0.3 coding assistant general',
@@ -123,6 +138,11 @@ export const MODEL_CATALOG = [
     name: 'Phi-4 Mini Instruct', family: 'phi', size: 'large', task: 'coding',
     approximateSize: '~2.5 GB · Q4', description: 'A compact model suited to coding help and structured instructions.',
     tags: ['Coding', 'Instructions'], search: 'microsoft phi 4 mini instruct coding reasoning',
+  },
+  {
+    name: 'Phi-4 14B Instruct', family: 'phi', size: 'large', task: 'reasoning',
+    approximateSize: '~8.5 GB · Q4', description: 'A larger Phi model for structured reasoning and difficult instructions; allow substantial memory.',
+    tags: ['Reasoning', 'High memory'], search: 'microsoft phi 4 14b instruct reasoning',
   },
   {
     name: 'SmolLM2 1.7B Instruct', family: 'smollm', size: 'medium', task: 'general',
