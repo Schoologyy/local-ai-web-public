@@ -240,6 +240,7 @@ h1 span { color: #788451; }
 .family-phi { color: #786497; background: #f0edf5; }
 .family-deepseek { color: #52716f; background: #eaf1ef; }
 .family-mistral { color: #9a7448; background: #f5f0e7; }
+.family-smollm { color: #4f7483; background: #eaf2f4; }
 .size-badge { color: #8c8e83; font-size: 8px; }
 .model-card h3 { margin: 14px 0 0; font: 650 15px Inter, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.3px; }
 .model-description { min-height: 34px; margin: 7px 0 0; color: #81837a; font-size: 10px; line-height: 1.6; }

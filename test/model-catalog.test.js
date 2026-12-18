@@ -17,6 +17,17 @@ describe('research model catalog entry', () => {
   });
 });
 
+describe('additional catalog models', () => {
+  it('includes the new coding, reasoning, and lightweight options', () => {
+    const names = MODEL_CATALOG.map((model) => model.name);
+
+    expect(names).toContain('Qwen2.5 Coder 7B Instruct');
+    expect(names).toContain('DeepSeek R1 Distill Qwen 7B');
+    expect(names).toContain('DeepSeek R1 Distill Llama 8B');
+    expect(names).toContain('SmolLM2 1.7B Instruct');
+  });
+});
+
 describe('getHuggingFaceSearchUrl', () => {
   it('searches Hugging Face for the named model in GGUF format', () => {
     const url = new URL(getHuggingFaceSearchUrl('Qwen3 4B Thinking'));

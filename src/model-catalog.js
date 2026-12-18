@@ -15,6 +15,11 @@ export const MODEL_CATALOG = [
     tags: ['Coding', 'Compact'], search: 'qwen qwen2.5 coder 1.5b instruct programming code',
   },
   {
+    name: 'Qwen2.5 Coder 7B Instruct', family: 'qwen', size: 'large', task: 'coding',
+    approximateSize: '~4.7 GB · Q4', description: 'A more capable coding model for programming help, code completion, and debugging.',
+    tags: ['Coding', 'Higher memory'], search: 'qwen qwen2.5 coder 7b instruct programming code',
+  },
+  {
     name: 'Qwen2.5 3B Instruct', family: 'qwen', size: 'medium', task: 'general',
     approximateSize: '~1.9 GB · Q4', description: 'A small instruction model for general chat, writing, and everyday tasks.',
     tags: ['General chat', '3B parameters'], search: 'qwen qwen2.5 3b instruct chat writing',
@@ -43,6 +48,16 @@ export const MODEL_CATALOG = [
     name: 'DeepSeek R1 Distill 1.5B', family: 'deepseek', size: 'medium', task: 'reasoning',
     approximateSize: '~1.1 GB · Q4', description: 'A compact reasoning model distilled from DeepSeek R1.',
     tags: ['Reasoning', 'Compact'], search: 'deepseek r1 distill qwen 1.5b reasoning math',
+  },
+  {
+    name: 'DeepSeek R1 Distill Qwen 7B', family: 'deepseek', size: 'large', task: 'reasoning',
+    approximateSize: '~4.7 GB · Q4', description: 'A stronger reasoning model for multi-step questions; allow extra memory for browser and context.',
+    tags: ['Reasoning', 'Higher memory'], search: 'deepseek r1 distill qwen 7b reasoning math',
+  },
+  {
+    name: 'DeepSeek R1 Distill Llama 8B', family: 'deepseek', size: 'large', task: 'reasoning',
+    approximateSize: '~5.0 GB · Q4', description: 'An 8B reasoning model suited to complex questions, with substantial memory requirements.',
+    tags: ['Reasoning', 'Higher memory'], search: 'deepseek r1 distill llama 8b reasoning',
   },
   {
     name: 'Llama 3.2 1B Instruct', family: 'llama', size: 'small', task: 'general',
@@ -83,6 +98,11 @@ export const MODEL_CATALOG = [
     name: 'Phi-4 Mini Instruct', family: 'phi', size: 'large', task: 'coding',
     approximateSize: '~2.5 GB · Q4', description: 'A compact model suited to coding help and structured instructions.',
     tags: ['Coding', 'Instructions'], search: 'microsoft phi 4 mini instruct coding reasoning',
+  },
+  {
+    name: 'SmolLM2 1.7B Instruct', family: 'smollm', size: 'medium', task: 'general',
+    approximateSize: '~1.1 GB · Q4', description: 'A small instruction model for quick chat and everyday writing tasks.',
+    tags: ['Lightweight', 'General chat'], search: 'huggingface smollm2 1.7b instruct chat',
   },
 ];
 
