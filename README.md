@@ -13,6 +13,8 @@ Open the local URL printed by Vite, choose your `.gguf` file, then load it. Befo
 
 Choose **Keep device responsive** to request about half of the CPU threads reported by the browser, or **Maximum performance** to request all reported logical CPU cores. Browser support may limit actual multithreading. Web pages cannot reserve all system RAM, so memory stays bounded by the selected model, Q8 cache, and 3,072-token context to reduce the risk of a browser crash. Reasoning is enabled for compatible model templates, with output kept up to 2,048 tokens; model/context limits can still end a very long trace.
 
+The tokens-per-second estimate learns from completed replies and is saved locally per model, compute mode, and runtime. It becomes available after the first completed reply on that setup; the current reply’s live rate is shown while generating.
+
 You can stop a response or export a conversation as Markdown. In browsers that support the File System Access API, **Remember this file on this device** saves a local file reference in browser storage, not a copy of the model; reopening it may require granting file access again. The standard file picker and drag-and-drop continue to work in other browsers.
 
 Use a current Safari, Chrome, Edge, or Firefox release on desktop or mobile. CPU WebAssembly is the fallback when WebGPU is unavailable. Browsers or hosting environments that do not enable cross-origin isolation will run single-threaded WebAssembly; the app reports this and keeps model loading/chat available. Performance and maximum usable model size still depend on device memory and browser limits, so support cannot be guaranteed for every device or OS.

@@ -1,7 +1,7 @@
 import { Wllama } from '@wllama/wllama';
 import wasmUrl from '@wllama/wllama/esm/wasm/wllama.wasm?url';
 import { createThinkingStreamParser, trimConversationToTokenBudget } from './chat-context.js';
-import { getComputeThreads } from './compute-profile.js';
+import { getComputeThreads, getSpeedEstimateKey } from './compute-profile.js';
 import './style.css';
 
 const elements = {
@@ -62,6 +62,62 @@ function isWebGpuSupported() {
     webGpuSupported = false;
   }
   return webGpuSupported;
+}
+
+function getCurrentSpeedEstimateKey() {
+  if (!selectedFile) return null;
+  const computeMode = document.querySelector('input[name="compute-mode"]:checked').value;
+  const supportsMultithreading = window.crossOriginIsolated
+    && typeof SharedArrayBuffer !== 'undefined';
+  const threads = getComputeThreads(
+    computeMode,
+    navigator.hardwareConcurrency || 1,
+    supportsMultithreading,
+  );
+  return getSpeedEstimateKey(
+    selectedFile,
+    computeMode,
+    threads,
+    isWebGpuSupported() ? 'webgpu' : 'wasm',
+  );
+}
+
+function updateSpeedEstimate() {
+  const key = getCurrentSpeedEstimateKey();
+  if (!key) {
+    elements.tokensPerSecond.textContent = '—';
+    elements.speedStatus.textContent = 'Choose a model to estimate speed';
+    return;
+  }
+  try {
+    const savedSpeed = Number(window.localStorage.getItem(key));
+    if (Number.isFinite(savedSpeed) && savedSpeed > 0) {
+      elements.tokensPerSecond.textContent = `~${savedSpeed.toFixed(1)}`;
+      elements.speedStatus.textContent = 'Estimated from previous replies';
+    } else {
+      elements.tokensPerSecond.textContent = '—';
+      elements.speedStatus.textContent = 'Estimate appears after first reply';
+    }
+  } catch (error) {
+    console.warn('Could not read the saved speed estimate.', error);
+    elements.tokensPerSecond.textContent = '—';
+    elements.speedStatus.textContent = 'Estimate appears after first reply';
+  }
+}
+
+function recordSpeedEstimate(tokensPerSecond) {
+  const key = getCurrentSpeedEstimateKey();
+  if (!key || !Number.isFinite(tokensPerSecond) || tokensPerSecond <= 0) return;
+  try {
+    const previousSpeed = Number(window.localStorage.getItem(key));
+    const savedSpeed = Number.isFinite(previousSpeed) && previousSpeed > 0
+      ? previousSpeed * 0.65 + tokensPerSecond * 0.35
+      : tokensPerSecond;
+    window.localStorage.setItem(key, savedSpeed.toFixed(2));
+    updateSpeedEstimate();
+  } catch (error) {
+    console.warn('Could not save the speed estimate.', error);
+  }
 }
 
 function updateComputeNote() {
@@ -281,6 +337,7 @@ function selectModel(file, fileHandle = null, isRemembered = false) {
   updateMemoryCheck(file);
   elements.dropZone.hidden = true;
   elements.loadButton.disabled = false;
+  updateSpeedEstimate();
   clearError();
 }
 
@@ -317,6 +374,7 @@ async function resetModelSelection() {
   elements.tokensPerSecond.textContent = '—';
   elements.speedStatus.textContent = 'Waiting for chat';
   elements.contextStatus.textContent = 'Context: 3,072 tokens';
+  updateSpeedEstimate();
   elements.promptSuggestion?.setAttribute('disabled', '');
   clearConversation();
   setRuntimeStatus();
@@ -474,6 +532,7 @@ async function loadModel() {
     elements.chatInput.disabled = false;
     elements.clearChat.disabled = true;
     elements.contextStatus.textContent = 'Context: 3,072 tokens; ~896 prompt tokens reserved';
+    updateSpeedEstimate();
     elements.computeNote.textContent = !supportsMultithreading
       ? 'This browser or hosting environment uses single-threaded WebAssembly. Other CPU activity remains available.'
       : computeMode === 'maximum'
@@ -655,6 +714,10 @@ async function sendMessage(event) {
     finishThinking();
     if (!generatedTokenCount) generatedTokenCount = generatedChunks;
     updateSpeed(true, generatedTokenCount);
+    if (firstTokenAt && !abortController.signal.aborted) {
+      const elapsedSeconds = (performance.now() - firstTokenAt) / 1000;
+      if (elapsedSeconds > 0) recordSpeedEstimate(generatedTokenCount / elapsedSeconds);
+    }
     if (abortController.signal.aborted) elements.speedStatus.textContent = 'Response stopped';
   } catch (error) {
     if (renderFrame) cancelAnimationFrame(renderFrame);
@@ -784,7 +847,11 @@ for (const eventName of ['dragleave', 'drop']) {
 
 setRuntimeStatus();
 updateComputeNote();
+updateSpeedEstimate();
 for (const option of document.querySelectorAll('input[name="compute-mode"]')) {
-  option.addEventListener('change', updateComputeNote);
+  option.addEventListener('change', () => {
+    updateComputeNote();
+    updateSpeedEstimate();
+  });
 }
 void refreshRecentModelButton();
