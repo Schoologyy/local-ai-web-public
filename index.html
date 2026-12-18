@@ -10,8 +10,8 @@
     <meta name="theme-color" content="#f5f4ef" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <title>Local Studio — private AI, on your device</title>
-    <script type="module" crossorigin src="./assets/open-blank-page-DZ7FfcZg.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/open-blank-page-DO0nW2jX.css">
+    <script type="module" crossorigin src="./assets/open-blank-page-z-O3mIHA.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/open-blank-page-txgxbnOh.css">
   </head>
   <body>
     <div class="app-shell">
@@ -25,6 +25,10 @@
           <a class="site-nav-link" href="./chat.html">Chat</a>
           <a class="site-nav-link" href="./models.html"><span class="nav-label-wide">Model Library</span><span class="nav-label-compact">Models</span></a>
           <button id="open-blank-page" class="site-nav-link blank-page-button" type="button" aria-label="Open the full page in a blank tab">Blank</button>
+          <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.4 8.4 0 1 0 20.2 15.1Z" /></svg>
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+          </button>
           <span id="blank-page-status" class="sr-only" role="status"></span>
         </nav>
         <div class="privacy-pill">
@@ -34,32 +38,86 @@
       </header>
 
       <main class="home-main">
-        <section class="intro home-intro">
-          <div class="eyebrow"><span></span> YOUR PRIVATE AI WORKSPACE</div>
-          <h1>Bring your model.<br /><span>Keep it yours.</span></h1>
-          <p>
-            Load a GGUF file and chat with it right here. Your model and
-            messages stay on this device.
-          </p>
-          <div class="home-actions">
-            <a class="primary-button home-primary" href="./chat.html">Start chatting <span aria-hidden="true">↗</span></a>
-            <a class="home-secondary" href="./models.html">Browse models</a>
+        <section class="home-hero">
+          <div class="intro home-intro">
+            <div class="eyebrow"><span></span> YOUR PRIVATE AI WORKSPACE</div>
+            <h1>Bring your model.<br /><span>Keep it yours.</span></h1>
+            <p>
+              Load a GGUF file and chat with it right here. Your model and
+              messages stay on this device.
+            </p>
+            <div class="home-actions">
+              <a class="primary-button home-primary" href="./chat.html">Start chatting <span aria-hidden="true">↗</span></a>
+              <a class="home-secondary" href="./models.html">Browse models</a>
+            </div>
+          </div>
+          <div class="home-art">
+            <svg class="home-art-shapes" viewBox="0 0 520 420" role="img" aria-label="Illustration of a private AI chat running on your device">
+              <defs>
+                <linearGradient id="art-glow" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#dbe6b2" />
+                  <stop offset="1" stop-color="#d9e8e7" />
+                </linearGradient>
+                <linearGradient id="art-card" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fffefa" />
+                  <stop offset="1" stop-color="#f0f3e7" />
+                </linearGradient>
+              </defs>
+              <circle cx="274" cy="207" r="162" fill="url(#art-glow)" />
+              <circle cx="274" cy="207" r="128" fill="none" stroke="#fffefa" stroke-opacity=".62" stroke-width="1.5" stroke-dasharray="3 9" />
+              <path d="M81 294c42-26 82-25 122 1m106-207c25 15 43 39 52 69m44 113c-13 25-32 44-56 56" fill="none" stroke="#8f9c68" stroke-linecap="round" stroke-opacity=".6" stroke-width="2" />
+              <circle cx="81" cy="294" r="7" fill="#fffefa" stroke="#81905b" stroke-width="3" />
+              <circle cx="361" cy="157" r="6" fill="#fffefa" stroke="#81905b" stroke-width="3" />
+              <circle cx="349" cy="326" r="8" fill="#fffefa" stroke="#81905b" stroke-width="3" />
+              <rect x="57" y="67" width="406" height="286" rx="23" fill="url(#art-card)" stroke="#fffefa" stroke-width="2" />
+              <path d="M57 90a23 23 0 0 1 23-23h360a23 23 0 0 1 23 23v31H57Z" fill="#fffefa" />
+              <circle cx="82" cy="94" r="4" fill="#d7a28b" />
+              <circle cx="97" cy="94" r="4" fill="#e1c77f" />
+              <circle cx="112" cy="94" r="4" fill="#a8bd79" />
+              <rect x="150" y="87" width="164" height="14" rx="7" fill="#f1f2eb" />
+              <rect x="84" y="153" width="217" height="48" rx="14" fill="#eef1e6" />
+              <circle cx="106" cy="177" r="11" fill="#82915d" />
+              <path d="m106 170 2.2 5 5.2 2-5.2 2-2.2 5-2.1-5-5.3-2 5.3-2z" fill="#fffefa" />
+              <rect x="127" y="167" width="148" height="6" rx="3" fill="#9ba587" />
+              <rect x="127" y="180" width="106" height="5" rx="2.5" fill="#c6cbb7" />
+              <rect x="198" y="216" width="235" height="49" rx="14" fill="#68774a" />
+              <rect x="218" y="230" width="188" height="6" rx="3" fill="#eff3e1" opacity=".92" />
+              <rect x="218" y="243" width="143" height="5" rx="2.5" fill="#d7e0c1" opacity=".86" />
+              <rect x="84" y="280" width="258" height="47" rx="14" fill="#eef1e6" />
+              <circle cx="106" cy="303" r="11" fill="#82915d" />
+              <path d="m106 296 2.2 5 5.2 2-5.2 2-2.2 5-2.1-5-5.3-2 5.3-2z" fill="#fffefa" />
+              <rect x="127" y="294" width="184" height="6" rx="3" fill="#9ba587" />
+              <rect x="127" y="307" width="143" height="5" rx="2.5" fill="#c6cbb7" />
+              <rect x="365" y="281" width="65" height="30" rx="15" fill="#f8e7d8" />
+              <path d="m383 296 4 4 8-9" fill="none" stroke="#9e735b" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+              <circle cx="404" cy="296" r="3" fill="#c6a188" />
+            </svg>
+            <div class="home-art-note"><span class="privacy-dot"></span> PRIVATE BY DESIGN</div>
           </div>
         </section>
 
         <section class="home-features" aria-label="Local Studio features">
           <article class="home-feature">
-            <span aria-hidden="true">01</span>
+            <div class="feature-icon feature-icon-shield" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.5-2.8 7.7-7 10-4.2-2.3-7-5.5-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+            </div>
+            <span class="feature-number" aria-hidden="true">01</span>
             <h2>Runs on your device</h2>
             <p>Your model and conversations stay in this browser; nothing is uploaded.</p>
           </article>
           <article class="home-feature">
-            <span aria-hidden="true">02</span>
+            <div class="feature-icon feature-icon-model" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" /><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" /></svg>
+            </div>
+            <span class="feature-number" aria-hidden="true">02</span>
             <h2>Bring your own model</h2>
             <p>Choose a GGUF model file you already have, or find one in the model library.</p>
           </article>
           <article class="home-feature">
-            <span aria-hidden="true">03</span>
+            <div class="feature-icon feature-icon-speed" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M13.5 2 5 13h6l-.5 9L19 11h-6l.5-9Z" /></svg>
+            </div>
+            <span class="feature-number" aria-hidden="true">03</span>
             <h2>Pick your pace</h2>
             <p>Choose a responsive or maximum-performance mode before loading a model.</p>
           </article>

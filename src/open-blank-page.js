@@ -1,3 +1,5 @@
+import './theme-toggle.js';
+
 const button = document.querySelector('#open-blank-page');
 const status = document.querySelector('#blank-page-status');
 

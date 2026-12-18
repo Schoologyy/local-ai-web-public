@@ -2,6 +2,8 @@
 
 A static, GitHub Pages-ready chat interface for loading and running a GGUF model in your browser with [wllama](https://github.com/ngxson/wllama). The model file is read locally by the browser and is not uploaded. The `.bat` and `.exe` files shown in the reference image are not needed or executed.
 
+The homepage includes original vector artwork and a light/dark theme toggle that remembers your choice across pages.
+
 ## Run locally
 
 ```sh
