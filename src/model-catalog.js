@@ -10,6 +10,16 @@ export const MODEL_CATALOG = [
     tags: ['Everyday chat', 'Multilingual'], search: 'qwen qwen3 1.7b everyday chat instruction multilingual',
   },
   {
+    name: 'Qwen2.5 Coder 1.5B Instruct', family: 'qwen', size: 'medium', task: 'coding',
+    approximateSize: '~1.0 GB · Q4', description: 'A compact coding assistant for code generation and programming questions.',
+    tags: ['Coding', 'Compact'], search: 'qwen qwen2.5 coder 1.5b instruct programming code',
+  },
+  {
+    name: 'Qwen2.5 3B Instruct', family: 'qwen', size: 'medium', task: 'general',
+    approximateSize: '~1.9 GB · Q4', description: 'A small instruction model for general chat, writing, and everyday tasks.',
+    tags: ['General chat', '3B parameters'], search: 'qwen qwen2.5 3b instruct chat writing',
+  },
+  {
     name: 'Qwen3 4B Thinking', family: 'qwen', size: 'large', task: 'reasoning',
     approximateSize: '~2.5 GB · Q4', description: 'A reasoning-focused option for harder, multi-step questions.',
     tags: ['Reasoning', 'More capable'], search: 'qwen qwen3 4b thinking 2507 reasoning hard questions',
@@ -35,6 +45,11 @@ export const MODEL_CATALOG = [
     tags: ['Lightweight', 'General chat'], search: 'meta llama 3.2 1b instruct lightweight everyday assistant chat',
   },
   {
+    name: 'Llama 3.2 3B Instruct', family: 'llama', size: 'medium', task: 'general',
+    approximateSize: '~2.0 GB · Q4', description: 'A stronger compact assistant for chat and instruction-following tasks.',
+    tags: ['General chat', '3B parameters'], search: 'meta llama 3.2 3b instruct assistant chat',
+  },
+  {
     name: 'Llama 3.1 8B Instruct', family: 'llama', size: 'large', task: 'general',
     approximateSize: '~4.9 GB · Q4', description: 'A versatile instruction-following assistant; needs plenty of available RAM.',
     tags: ['General chat', 'Higher memory'], search: 'meta llama 3.1 8b instruct assistant chat',
@@ -43,6 +58,11 @@ export const MODEL_CATALOG = [
     name: 'Gemma 3 1B IT', family: 'gemma', size: 'small', task: 'general',
     approximateSize: '~0.8 GB · Q4', description: 'A lightweight instruction-tuned model for chat and summaries.',
     tags: ['Summaries', 'General chat'], search: 'google gemma 3 1b it instruction tuned chat lightweight',
+  },
+  {
+    name: 'Gemma 3 270M IT', family: 'gemma', size: 'small', task: 'general',
+    approximateSize: '~0.3 GB · Q4', description: 'An extra-small model for simple prompts and lightweight text tasks.',
+    tags: ['Very lightweight', 'General chat'], search: 'google gemma 3 270m it instruction tuned',
   },
   {
     name: 'Gemma 3 4B IT', family: 'gemma', size: 'large', task: 'general',
