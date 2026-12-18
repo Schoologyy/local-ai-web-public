@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite, choose your `.gguf` file, then load it. Before loading, choose **Faster loading** to skip warmup or **Faster first reply** to warm up the model during loading. The loading ETA learns from completed loads in this browser; the memory notice is only a rough estimate because browsers do not expose free RAM. WebGPU is used when available; otherwise inference falls back to WebAssembly on the CPU. Startup is tuned for one chat at a time with one parallel slot. Q8 KV cache and a 3,072-token context balance memory use with room for reasoning and answers. Streamed text is batched for smoother rendering, and the model panel shows an approximate live generation rate. A 2.3 GB model still needs substantial free memory, so close other memory-heavy apps if loading fails. Inference happens on-device; the model and chat are not sent to a server.
+Open the local URL printed by Vite for the homepage, then choose **Chat** to load your `.gguf` file and start a conversation. Before loading, choose **Faster loading** to skip warmup or **Faster first reply** to warm up the model during loading. The loading ETA learns from completed loads in this browser; the memory notice is only a rough estimate because browsers do not expose free RAM. WebGPU is used when available; otherwise inference falls back to WebAssembly on the CPU. Startup is tuned for one chat at a time with one parallel slot. Q8 KV cache and a 3,072-token context balance memory use with room for reasoning and answers. Streamed text is batched for smoother rendering, and the model panel shows an approximate live generation rate. A 2.3 GB model still needs substantial free memory, so close other memory-heavy apps if loading fails. Inference happens on-device; the model and chat are not sent to a server.
 
 Choose **Keep device responsive** to request about half of the CPU threads reported by the browser, or **Maximum performance** to request all reported logical CPU cores. A small service worker enables threaded WebAssembly on supported secure origins such as GitHub Pages; the page may reload once during setup. If threading is unavailable, or the browser reports only one core, both modes use one thread. Choose a mode before loading; unload and reload the model to switch modes. Web pages cannot reserve all system RAM, so memory stays bounded by the selected model, Q8 cache, and 3,072-token context to reduce the risk of a browser crash. Reasoning is enabled for compatible model templates, with output kept up to 2,048 tokens; model/context limits can still end a very long trace.
 
@@ -29,7 +29,7 @@ This project supports GitHub Pages **Deploy from a branch**. Build the productio
 
 ```sh
 npm run publish:branch
-git add index.html models.html assets favicon.svg coi-serviceworker.js .nojekyll
+git add index.html chat.html models.html assets favicon.svg coi-serviceworker.js .nojekyll
 git commit -m "Build website for GitHub Pages"
 git push
 ```
