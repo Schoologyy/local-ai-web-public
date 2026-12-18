@@ -1,4 +1,5 @@
 import './style.css';
+import './open-blank-page.js';
 import {
   MODEL_CATALOG,
   getHuggingFaceSearchUrl,

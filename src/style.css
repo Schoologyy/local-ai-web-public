@@ -91,6 +91,7 @@ button, a, input, select, textarea { touch-action: manipulation; }
 .site-nav-link:hover { color: #59663d; }
 .site-nav-link.active { border-bottom-color: #788451; color: #34372d; }
 .site-nav-link:focus-visible { outline: 2px solid #788451; outline-offset: 4px; }
+.blank-page-button { border: 0; background: transparent; cursor: pointer; }
 .nav-label-compact { display: none; }
 
 .privacy-pill {

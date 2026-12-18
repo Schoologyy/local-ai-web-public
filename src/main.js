@@ -2,6 +2,7 @@ import { Wllama } from '@wllama/wllama';
 import wasmUrl from '@wllama/wllama/esm/wasm/wllama.wasm?url';
 import { createThinkingStreamParser, trimConversationToTokenBudget } from './chat-context.js';
 import { getComputeThreads, getSpeedEstimateKey } from './compute-profile.js';
+import './open-blank-page.js';
 import './style.css';
 
 const elements = {
