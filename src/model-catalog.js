@@ -45,6 +45,31 @@ export const MODEL_CATALOG = [
     tags: ['Deep research', 'High memory'], search: 'qwen qwen3 14b gguf thinking reasoning',
   },
   {
+    name: 'Qwen3.5 2B', family: 'qwen', size: 'medium', task: 'general',
+    approximateSize: '~1.3 GB · Q4', description: 'A newer compact Qwen model for everyday chat and lighter devices.',
+    tags: ['New generation', 'Compact'], search: 'qwen qwen3.5 2b gguf instruct',
+  },
+  {
+    name: 'Qwen3.5 4B', family: 'qwen', size: 'large', task: 'reasoning',
+    approximateSize: '~2.7 GB · Q4', description: 'A newer mid-sized Qwen model for more capable chat and multi-step tasks.',
+    tags: ['New generation', 'Reasoning'], search: 'qwen qwen3.5 4b gguf instruct reasoning',
+  },
+  {
+    name: 'Qwen3.5 9B', family: 'qwen', size: 'large', task: 'reasoning',
+    approximateSize: '~6.0 GB · Q4', description: 'A newer, more capable model; allow plenty of free memory for the browser and context.',
+    tags: ['New generation', 'High memory'], search: 'qwen qwen3.5 9b gguf instruct reasoning',
+  },
+  {
+    name: 'Qwen3.8 27B', family: 'qwen', size: 'large', task: 'reasoning',
+    approximateSize: '~17 GB · Q4', description: 'A high-capacity recent model for demanding tasks; far beyond typical browser memory budgets.',
+    tags: ['New generation', 'Very high memory'], search: 'qwen qwen3.8 27b gguf',
+  },
+  {
+    name: 'Qwen4 35B-A3B', family: 'qwen', size: 'large', task: 'reasoning',
+    approximateSize: '~22 GB · Q4', description: 'A recent mixture-of-experts model. Despite using 3B active parameters, the full quantized weights require substantial memory.',
+    tags: ['New generation', 'MoE', 'Very high memory'], search: 'qwen qwen4 35b a3b gguf',
+  },
+  {
     name: 'DeepSeek R1 Distill 1.5B', family: 'deepseek', size: 'medium', task: 'reasoning',
     approximateSize: '~1.1 GB · Q4', description: 'A compact reasoning model distilled from DeepSeek R1.',
     tags: ['Reasoning', 'Compact'], search: 'deepseek r1 distill qwen 1.5b reasoning math',

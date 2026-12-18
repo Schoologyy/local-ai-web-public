@@ -28,6 +28,18 @@ describe('additional catalog models', () => {
   });
 });
 
+describe('new model generation entries', () => {
+  it('includes current Qwen model sizes with searchable GGUF links', () => {
+    const names = ['Qwen3.5 2B', 'Qwen3.5 4B', 'Qwen3.5 9B', 'Qwen3.8 27B', 'Qwen4 35B-A3B'];
+
+    for (const name of names) {
+      const model = MODEL_CATALOG.find((entry) => entry.name === name);
+      expect(model).toBeDefined();
+      expect(getHuggingFaceSearchUrl(model.name)).toContain('GGUF');
+    }
+  });
+});
+
 describe('getHuggingFaceSearchUrl', () => {
   it('searches Hugging Face for the named model in GGUF format', () => {
     const url = new URL(getHuggingFaceSearchUrl('Qwen3 4B Thinking'));
