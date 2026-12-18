@@ -37,12 +37,17 @@ const elements = {
   stopButton: document.querySelector('#stop-button'),
   exportChat: document.querySelector('#export-chat'),
   clearChat: document.querySelector('#clear-chat'),
+  chatHistory: document.querySelector('#chat-history'),
+  chatHistoryStatus: document.querySelector('#chat-history-status'),
+  newChat: document.querySelector('#new-chat'),
+  deleteSavedChat: document.querySelector('#delete-saved-chat'),
   promptSuggestion: document.querySelector('.prompt-suggestion'),
 };
 
 const engine = new Wllama({ default: wasmUrl }, { suppressNativeLog: true });
 const MODEL_DATABASE = 'local-studio';
 const MODEL_STORE = 'settings';
+const CHAT_STORE = 'chats';
 let selectedFile = null;
 let selectedFileHandle = null;
 let rememberedFileHandle = null;
@@ -51,6 +56,8 @@ let isGenerating = false;
 let isLoading = false;
 let activeAbortController = null;
 let conversation = [];
+let activeChatId = null;
+let activeChatSaved = false;
 let webGpuSupported;
 
 function isWebGpuSupported() {
@@ -138,7 +145,7 @@ function hasUnsavedPageState() {
     || isGenerating
     || modelLoaded
     || Boolean(selectedFile)
-    || conversation.length > 0
+    || (conversation.length > 0 && !activeChatSaved)
     || Boolean(elements.chatInput.value.trim());
 }
 
@@ -199,18 +206,112 @@ function recordLoadDuration(file, warmup, durationSeconds) {
 
 function openModelDatabase() {
   if (!window.indexedDB) {
-    return Promise.reject(new Error('This browser does not support saved model references.'));
+    return Promise.reject(new Error('This browser does not support local browser storage.'));
   }
   return new Promise((resolve, reject) => {
-    const request = window.indexedDB.open(MODEL_DATABASE, 1);
+    const request = window.indexedDB.open(MODEL_DATABASE, 2);
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains(MODEL_STORE)) {
         request.result.createObjectStore(MODEL_STORE);
       }
+      if (!request.result.objectStoreNames.contains(CHAT_STORE)) {
+        request.result.createObjectStore(CHAT_STORE, { keyPath: 'id' });
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error('Could not open local model storage.'));
+    request.onblocked = () => reject(new Error('Close other Local Studio tabs to update local storage.'));
   });
+}
+
+async function getSavedChats() {
+  const database = await openModelDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(CHAT_STORE, 'readonly');
+    const request = transaction.objectStore(CHAT_STORE).getAll();
+    request.onsuccess = () => resolve(request.result ?? []);
+    request.onerror = () => reject(request.error ?? new Error('Could not read saved chats.'));
+    transaction.oncomplete = () => database.close();
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not read saved chats.'));
+    };
+  });
+}
+
+async function saveChat(chat) {
+  const database = await openModelDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(CHAT_STORE, 'readwrite');
+    transaction.objectStore(CHAT_STORE).put(chat);
+    transaction.oncomplete = () => {
+      database.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not save this chat.'));
+    };
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not save this chat.'));
+    };
+  });
+}
+
+async function deleteChat(chatId) {
+  const database = await openModelDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(CHAT_STORE, 'readwrite');
+    transaction.objectStore(CHAT_STORE).delete(chatId);
+    transaction.oncomplete = () => {
+      database.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not delete the saved chat.'));
+    };
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not delete the saved chat.'));
+    };
+  });
+}
+
+async function refreshSavedChats() {
+  if (!window.indexedDB) {
+    elements.chatHistory.disabled = true;
+    elements.deleteSavedChat.disabled = true;
+    elements.chatHistoryStatus.textContent = 'Saved chats are unavailable in this browser.';
+    return;
+  }
+  try {
+    const chats = await getSavedChats();
+    const selectedId = activeChatId;
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Previous chats';
+    const options = [placeholder];
+    chats.sort((first, second) => second.updatedAt - first.updatedAt);
+    for (const chat of chats) {
+      const option = document.createElement('option');
+      option.value = chat.id;
+      option.textContent = `${chat.title} · ${new Date(chat.updatedAt).toLocaleString()}`;
+      options.push(option);
+    }
+    elements.chatHistory.replaceChildren(...options);
+    elements.chatHistory.value = chats.some((chat) => chat.id === selectedId) ? selectedId : '';
+    elements.chatHistory.disabled = chats.length === 0 || isGenerating;
+    elements.newChat.disabled = isGenerating;
+    elements.deleteSavedChat.disabled = !elements.chatHistory.value || isGenerating;
+    elements.chatHistoryStatus.textContent = chats.length
+      ? 'Saved only in this browser'
+      : 'Your completed chats will be saved here';
+  } catch (error) {
+    console.error('Could not load saved chats.', error);
+    elements.chatHistoryStatus.textContent = 'Could not load saved chats.';
+  }
 }
 
 async function getRememberedModelHandle() {
@@ -440,11 +541,70 @@ function clearError() {
 
 function clearConversation() {
   conversation = [];
+  activeChatId = null;
+  activeChatSaved = false;
+  elements.chatHistory.value = '';
+  elements.deleteSavedChat.disabled = true;
   elements.chatFeed.querySelectorAll('.message').forEach((message) => message.remove());
   elements.emptyState.hidden = false;
   elements.clearChat.disabled = true;
   elements.exportChat.disabled = true;
   clearError();
+}
+
+async function saveCurrentConversation() {
+  const messages = conversation.filter((message) => message.role === 'user' || message.role === 'assistant');
+  const firstUserMessage = messages.find((message) => message.role === 'user')?.content;
+  if (!firstUserMessage || !messages.some((message) => message.role === 'assistant')) return;
+
+  activeChatId ??= typeof globalThis.crypto?.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : `chat-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const title = firstUserMessage.replace(/\s+/g, ' ').trim().slice(0, 48) || 'New chat';
+  await saveChat({
+    id: activeChatId,
+    title,
+    updatedAt: Date.now(),
+    messages,
+  });
+  activeChatSaved = true;
+}
+
+async function openSavedChat(chatId) {
+  if (!chatId || isGenerating) return;
+  const previousChatId = activeChatId;
+  if (elements.chatInput.value.trim()
+    && !window.confirm('Opening another chat will discard the unsent draft. Continue?')) {
+    elements.chatHistory.value = previousChatId ?? '';
+    return;
+  }
+  try {
+    if (conversation.length && !activeChatSaved) await saveCurrentConversation();
+    const chats = await getSavedChats();
+    const chat = chats.find((savedChat) => savedChat.id === chatId);
+    if (!chat) throw new Error('That saved chat could not be found.');
+
+    clearConversation();
+    activeChatId = chat.id;
+    activeChatSaved = true;
+    conversation = chat.messages;
+    for (const message of conversation) addMessage(message.role, message.content);
+    elements.clearChat.disabled = conversation.length === 0;
+    elements.exportChat.disabled = conversation.length === 0;
+    elements.chatInput.disabled = !modelLoaded;
+    elements.sendButton.disabled = !modelLoaded;
+    elements.chatHistory.value = chat.id;
+    elements.deleteSavedChat.disabled = false;
+    elements.chatHistoryStatus.textContent = modelLoaded
+      ? 'Saved chat opened; continue chatting with the loaded model'
+      : 'Saved chat opened; load a model to continue';
+  } catch (error) {
+    console.error('Could not open the saved chat.', error);
+    elements.chatHistory.value = activeChatId ?? '';
+    elements.chatHistoryStatus.textContent = error instanceof Error
+      ? error.message
+      : 'Could not open the saved chat.';
+  }
 }
 
 function addMessage(role, text) {
@@ -530,7 +690,8 @@ async function loadModel() {
     elements.loadButton.classList.add('ready');
     elements.chatInput.placeholder = 'Ask your model anything…';
     elements.chatInput.disabled = false;
-    elements.clearChat.disabled = true;
+    elements.clearChat.disabled = conversation.length === 0;
+    elements.exportChat.disabled = conversation.length === 0;
     elements.contextStatus.textContent = 'Context: 3,072 tokens; ~896 prompt tokens reserved';
     updateSpeedEstimate();
     elements.computeNote.textContent = !supportsMultithreading
@@ -576,10 +737,14 @@ async function sendMessage(event) {
   elements.stopButton.textContent = 'Stop';
   elements.clearChat.disabled = true;
   elements.exportChat.disabled = false;
+  elements.chatHistory.disabled = true;
+  elements.newChat.disabled = true;
+  elements.deleteSavedChat.disabled = true;
   const abortController = new AbortController();
   activeAbortController = abortController;
 
   conversation.push({ role: 'user', content: prompt });
+  activeChatSaved = false;
   const userElement = addMessage('user', prompt);
   const responseElement = addMessage('assistant', '');
   const responseText = document.createTextNode('');
@@ -736,6 +901,14 @@ async function sendMessage(event) {
   } finally {
     if (speedTimer) window.clearInterval(speedTimer);
     activeAbortController = null;
+    let saveError;
+    try {
+      await saveCurrentConversation();
+    } catch (error) {
+      activeChatSaved = false;
+      saveError = error instanceof Error ? error.message : 'Could not save this chat.';
+      console.error('Could not save the chat history.', error);
+    }
     isGenerating = false;
     elements.stopButton.hidden = true;
     elements.stopButton.disabled = false;
@@ -745,6 +918,8 @@ async function sendMessage(event) {
     elements.clearChat.disabled = conversation.length === 0;
     elements.exportChat.disabled = conversation.length === 0;
     elements.sendButton.disabled = !elements.chatInput.value.trim();
+    await refreshSavedChats();
+    if (saveError) elements.chatHistoryStatus.textContent = `Could not save chat: ${saveError}`;
   }
 }
 
@@ -779,6 +954,34 @@ elements.stopButton.addEventListener('click', () => {
 });
 elements.exportChat.addEventListener('click', exportConversation);
 elements.chatForm.addEventListener('submit', sendMessage);
+elements.chatHistory.addEventListener('change', (event) => {
+  void openSavedChat(event.target.value);
+});
+elements.newChat.addEventListener('click', () => {
+  if (isGenerating) return;
+  if (elements.chatInput.value.trim() && !window.confirm('Start a new chat and discard the unsent draft?')) return;
+  clearConversation();
+  elements.chatInput.value = '';
+  elements.chatInput.style.height = 'auto';
+  elements.chatInput.disabled = !modelLoaded;
+  elements.sendButton.disabled = true;
+  elements.chatHistoryStatus.textContent = 'New chat; previous chats remain saved';
+});
+elements.deleteSavedChat.addEventListener('click', async () => {
+  const chatId = elements.chatHistory.value;
+  if (!chatId || isGenerating) return;
+  if (!window.confirm('Delete this saved chat permanently from this browser?')) return;
+  try {
+    await deleteChat(chatId);
+    if (chatId === activeChatId) clearConversation();
+    await refreshSavedChats();
+  } catch (error) {
+    console.error('Could not delete the saved chat.', error);
+    elements.chatHistoryStatus.textContent = error instanceof Error
+      ? error.message
+      : 'Could not delete the saved chat.';
+  }
+});
 
 elements.rememberModel.addEventListener('change', async () => {
   if (!selectedFileHandle) return;
@@ -822,6 +1025,7 @@ elements.chatInput.addEventListener('keydown', (event) => {
 elements.clearChat.addEventListener('click', () => {
   if (isGenerating) return;
   clearConversation();
+  elements.chatHistoryStatus.textContent = 'Chat cleared; saved history remains available';
 });
 
 elements.promptSuggestion.addEventListener('click', () => {
@@ -848,6 +1052,7 @@ for (const eventName of ['dragleave', 'drop']) {
 setRuntimeStatus();
 updateComputeNote();
 updateSpeedEstimate();
+void refreshSavedChats();
 for (const option of document.querySelectorAll('input[name="compute-mode"]')) {
   option.addEventListener('change', () => {
     updateComputeNote();

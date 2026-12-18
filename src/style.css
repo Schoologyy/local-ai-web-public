@@ -613,6 +613,24 @@ h2 {
 .chat-panel { display: flex; min-width: 0; flex-direction: column; padding: 27px 28px 20px; }
 .chat-header { align-items: flex-start; }
 .chat-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.chat-history {
+  max-width: 180px;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 1px solid #e9e9e2;
+  border-radius: 6px;
+  color: #65675f;
+  background: #fff;
+  font: inherit;
+  font-size: 10px;
+}
+.chat-history:disabled { opacity: 0.55; }
+.chat-history-status {
+  min-height: 13px;
+  margin: 4px 0 0;
+  color: #96978f;
+  font-size: 9px;
+}
 
 .clear-button {
   padding: 7px 9px;
@@ -626,6 +644,11 @@ h2 {
 
 .clear-button:disabled { opacity: 0.45; cursor: not-allowed; }
 .clear-button:not(:disabled):hover { background: #f5f5ee; }
+
+@media (max-width: 600px) {
+  .chat-history { max-width: 135px; }
+  .chat-actions { gap: 5px; }
+}
 
 .chat-feed {
   display: flex;

@@ -169,10 +169,17 @@
                 <h2>Conversation</h2>
               </div>
               <div class="chat-actions">
+                <label class="sr-only" for="chat-history">Open a saved chat</label>
+                <select id="chat-history" class="chat-history" disabled>
+                  <option value="">Previous chats</option>
+                </select>
+                <button id="new-chat" class="clear-button" type="button">New chat</button>
+                <button id="delete-saved-chat" class="clear-button" type="button" disabled>Delete saved</button>
                 <button id="export-chat" class="clear-button" type="button" disabled>Export</button>
                 <button id="clear-chat" class="clear-button" type="button" disabled>Clear chat</button>
               </div>
             </div>
+            <p id="chat-history-status" class="chat-history-status" role="status">Loading saved chats…</p>
 
             <div id="chat-feed" class="chat-feed" role="log" aria-live="off">
               <div id="empty-state" class="empty-state">
