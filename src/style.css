@@ -612,7 +612,8 @@ h2 {
   line-height: 1.5;
 }
 
-.chat-panel { display: flex; min-width: 0; flex-direction: column; padding: 27px 28px 20px; }
+/* Keep long chat history from making its grid row taller than the model panel. */
+.chat-panel { display: flex; min-width: 0; min-height: 0; flex-direction: column; padding: 27px 28px 20px; contain: size; }
 .chat-header { align-items: flex-start; }
 .chat-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .chat-history {
@@ -654,12 +655,12 @@ h2 {
 
 .chat-feed {
   display: flex;
+  height: 0;
   min-height: 0;
   flex: 1;
   flex-direction: column;
   gap: 20px;
   overflow-y: auto;
-  max-height: min(62vh, 680px);
   overscroll-behavior-y: contain;
   padding: 17px 4px 20px 0;
   scrollbar-color: #d7d8ce transparent;
@@ -880,7 +881,6 @@ h2 {
   .chat-composer #send-button { width: 44px; height: 44px; flex-basis: 44px; }
   .chat-composer textarea { font-size: 16px; }
   .chat-panel { min-height: max(470px, 60dvh); }
-  .chat-feed { max-height: min(58dvh, 620px); }
 }
 
 @supports (padding: max(0px)) {
