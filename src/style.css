@@ -657,8 +657,16 @@ h2 {
   flex-direction: column;
   gap: 20px;
   overflow-y: auto;
+  max-height: min(62vh, 680px);
+  overscroll-behavior-y: contain;
   padding: 17px 4px 20px 0;
+  scrollbar-color: #d7d8ce transparent;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
 }
+.chat-feed::-webkit-scrollbar { width: 8px; }
+.chat-feed::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 8px; background: #d7d8ce; background-clip: padding-box; }
+.chat-feed::-webkit-scrollbar-thumb:hover { background-color: #b7b9aa; }
 
 .empty-state {
   display: flex;
@@ -870,6 +878,7 @@ h2 {
   .chat-composer #send-button { width: 44px; height: 44px; flex-basis: 44px; }
   .chat-composer textarea { font-size: 16px; }
   .chat-panel { min-height: max(470px, 60dvh); }
+  .chat-feed { max-height: min(58dvh, 620px); }
 }
 
 @supports (padding: max(0px)) {
