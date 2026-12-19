@@ -275,8 +275,8 @@ h1 span { color: #788451; }
 .contact-copy strong { overflow-wrap: anywhere; font-size: 13px; font-weight: 650; }
 .contact-copy > span:last-child { color: #81837a; font-size: 10px; }
 .contact-arrow { color: #859065; font-size: 16px; }
-.footer-contact { margin-left: 12px; color: #647044; font: 600 8px Inter, ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; text-decoration: none; }
-.footer-contact:hover { color: #424f2b; text-decoration: underline; }
+.footer-contact { display: inline-flex; min-height: 32px; align-items: center; margin-left: 12px; padding: 0 13px; border: 1px solid #dfe3d1; border-radius: 999px; color: #53613b; background: #eff1e7; font: 650 11px Inter, ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; text-decoration: none; transition: background 140ms ease, border-color 140ms ease; }
+.footer-contact:hover { border-color: #cbd2b4; color: #424f2b; background: #e7ebd9; }
 
 .catalog {
   padding: 27px;
@@ -1095,8 +1095,8 @@ h2 {
 :root[data-theme="dark"] .contact-icon-phone { color: #e6b494; background: #3b302b; }
 :root[data-theme="dark"] .contact-label { color: #aeb995; }
 :root[data-theme="dark"] .contact-arrow,
-:root[data-theme="dark"] .footer-contact { color: #c3d985; }
-:root[data-theme="dark"] .footer-contact:hover { color: #d8e9ae; }
+:root[data-theme="dark"] .footer-contact { border-color: #46563e; color: #d2e69b; background: #29372f; }
+:root[data-theme="dark"] .footer-contact:hover { border-color: #64784f; color: #e0efb8; background: #354438; }
 :root[data-theme="dark"] .home-primary,
 :root[data-theme="dark"] .primary-button { color: #152017; background: #c0d982; }
 :root[data-theme="dark"] .home-primary:hover,
