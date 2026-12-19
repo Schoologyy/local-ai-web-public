@@ -17,6 +17,7 @@ export default defineConfig({
         index: resolve(sourceRoot, 'index.html'),
         chat: resolve(sourceRoot, 'chat.html'),
         models: resolve(sourceRoot, 'models.html'),
+        contact: resolve(sourceRoot, 'contact.html'),
       },
     },
   },

@@ -2,7 +2,7 @@
 
 A static, GitHub Pages-ready chat interface for loading and running a GGUF model in your browser with [wllama](https://github.com/ngxson/wllama). The model file is read locally by the browser and is not uploaded. The `.bat` and `.exe` files shown in the reference image are not needed or executed.
 
-The homepage includes original vector artwork and a light/dark theme toggle that remembers your choice across pages.
+The homepage includes original vector artwork and a light/dark theme toggle that remembers your choice across pages. A **Contact** link at the bottom of each page opens the contact page.
 
 ## Run locally
 
@@ -31,7 +31,7 @@ This project supports GitHub Pages **Deploy from a branch**. Build the productio
 
 ```sh
 npm run publish:branch
-git add index.html chat.html models.html assets favicon.svg coi-serviceworker.js .nojekyll
+git add index.html chat.html models.html contact.html assets favicon.svg coi-serviceworker.js .nojekyll
 git commit -m "Build website for GitHub Pages"
 git push
 ```
