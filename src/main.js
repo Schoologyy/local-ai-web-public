@@ -40,6 +40,8 @@ const elements = {
   clearChat: document.querySelector('#clear-chat'),
   chatHistory: document.querySelector('#chat-history'),
   chatHistoryStatus: document.querySelector('#chat-history-status'),
+  savedChatManager: document.querySelector('#saved-chat-manager'),
+  savedChatList: document.querySelector('#saved-chat-list'),
   newChat: document.querySelector('#new-chat'),
   deleteSavedChat: document.querySelector('#delete-saved-chat'),
   promptSuggestion: document.querySelector('.prompt-suggestion'),
@@ -341,6 +343,7 @@ async function refreshSavedChats() {
   if (!window.indexedDB) {
     elements.chatHistory.disabled = true;
     elements.deleteSavedChat.disabled = true;
+    elements.savedChatManager.hidden = true;
     elements.chatHistoryStatus.textContent = 'Saved chats are unavailable in this browser.';
     return;
   }
@@ -352,13 +355,49 @@ async function refreshSavedChats() {
     placeholder.textContent = 'Previous chats';
     const options = [placeholder];
     chats.sort((first, second) => second.updatedAt - first.updatedAt);
+    const savedChatRows = [];
     for (const chat of chats) {
       const option = document.createElement('option');
       option.value = chat.id;
       option.textContent = `${chat.title} · ${new Date(chat.updatedAt).toLocaleString()}`;
       options.push(option);
+
+      const row = document.createElement('div');
+      row.className = 'saved-chat-row';
+      const details = document.createElement('div');
+      details.className = 'saved-chat-details';
+      const title = document.createElement('strong');
+      title.textContent = chat.title;
+      const updated = document.createElement('span');
+      updated.textContent = new Date(chat.updatedAt).toLocaleString();
+      details.append(title, updated);
+
+      const openButton = document.createElement('button');
+      openButton.className = 'saved-chat-open';
+      openButton.type = 'button';
+      openButton.textContent = 'Open';
+      openButton.disabled = isGenerating;
+      openButton.addEventListener('click', () => {
+        elements.savedChatManager.open = false;
+        void openSavedChat(chat.id);
+      });
+
+      const deleteButton = document.createElement('button');
+      deleteButton.className = 'saved-chat-delete';
+      deleteButton.type = 'button';
+      deleteButton.textContent = 'Delete';
+      deleteButton.setAttribute('aria-label', `Delete saved chat: ${chat.title}`);
+      deleteButton.disabled = isGenerating;
+      deleteButton.addEventListener('click', () => {
+        void removeSavedChat(chat.id, chat.title);
+      });
+
+      row.append(details, openButton, deleteButton);
+      savedChatRows.push(row);
     }
     elements.chatHistory.replaceChildren(...options);
+    elements.savedChatList.replaceChildren(...savedChatRows);
+    elements.savedChatManager.hidden = chats.length === 0;
     elements.chatHistory.value = chats.some((chat) => chat.id === selectedId) ? selectedId : '';
     elements.chatHistory.disabled = chats.length === 0 || isGenerating;
     elements.newChat.disabled = isGenerating;
@@ -665,6 +704,22 @@ async function openSavedChat(chatId) {
   }
 }
 
+async function removeSavedChat(chatId, title = 'this saved chat') {
+  if (!chatId || isGenerating) return;
+  if (!window.confirm(`Delete “${title}” permanently from this browser?`)) return;
+  try {
+    await deleteChat(chatId);
+    if (chatId === activeChatId) clearConversation();
+    await refreshSavedChats();
+    elements.chatHistoryStatus.textContent = 'Saved chat deleted';
+  } catch (error) {
+    console.error('Could not delete the saved chat.', error);
+    elements.chatHistoryStatus.textContent = error instanceof Error
+      ? error.message
+      : 'Could not delete the saved chat.';
+  }
+}
+
 function addMessage(role, text) {
   const message = document.createElement('article');
   message.className = `message message-${role}`;
@@ -800,6 +855,9 @@ async function sendMessage(event) {
   elements.chatHistory.disabled = true;
   elements.newChat.disabled = true;
   elements.deleteSavedChat.disabled = true;
+  elements.savedChatList.querySelectorAll('button').forEach((button) => {
+    button.disabled = true;
+  });
   const abortController = new AbortController();
   activeAbortController = abortController;
 
@@ -1030,17 +1088,8 @@ elements.newChat.addEventListener('click', () => {
 elements.deleteSavedChat.addEventListener('click', async () => {
   const chatId = elements.chatHistory.value;
   if (!chatId || isGenerating) return;
-  if (!window.confirm('Delete this saved chat permanently from this browser?')) return;
-  try {
-    await deleteChat(chatId);
-    if (chatId === activeChatId) clearConversation();
-    await refreshSavedChats();
-  } catch (error) {
-    console.error('Could not delete the saved chat.', error);
-    elements.chatHistoryStatus.textContent = error instanceof Error
-      ? error.message
-      : 'Could not delete the saved chat.';
-  }
+  const selectedTitle = elements.chatHistory.selectedOptions[0]?.textContent?.split(' · ')[0] ?? 'this saved chat';
+  await removeSavedChat(chatId, selectedTitle);
 });
 
 elements.rememberModel.addEventListener('change', async () => {
