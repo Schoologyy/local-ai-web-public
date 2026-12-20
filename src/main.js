@@ -145,8 +145,8 @@ function updateComputeNote() {
     : reportedCores <= 1
       ? 'This browser reports one logical CPU core, so both modes use one thread.'
       : mode === 'maximum'
-        ? `Requests all ${threads} logical CPU cores reported by this browser.`
-        : `Requests ${threads} of ${reportedCores} reported logical CPU cores to leave headroom for other work.`;
+        ? `Requests all ${threads} reported CPU threads. WebGPU may offload model work, so speed differences can be modest.`
+        : `Requests ${threads} of ${reportedCores} reported CPU threads to leave headroom. WebGPU may make the speed difference modest.`;
 }
 
 function reloadForThreadedWasm() {
@@ -815,13 +815,14 @@ async function loadModel() {
     elements.exportChat.disabled = conversation.length === 0;
     elements.contextStatus.textContent = 'Context: 3,072 tokens; ~896 prompt tokens reserved';
     updateSpeedEstimate();
-    elements.computeNote.textContent = !supportsMultithreading
-      ? 'Threaded WebAssembly is unavailable, so either mode uses one CPU thread. Other CPU activity remains available.'
-      : (navigator.hardwareConcurrency || 1) <= 1
-        ? 'This browser reports one logical CPU core, so either mode uses one thread.'
-        : computeMode === 'maximum'
-          ? `Model loaded with a request for all ${computeThreads} logical CPU cores. Unload and reload to change modes.`
-          : `Model loaded with a request for ${computeThreads} CPU threads to leave room for other work. Unload and reload to change modes.`;
+    const activeThreads = engine.getNumThreads();
+    const threadMode = computeMode === 'maximum'
+      ? 'Maximum performance'
+      : 'Keep device responsive';
+    const gpuNote = isWebGpuSupported()
+      ? ' WebGPU may run much of the model, so CPU thread changes may have a modest effect on speed.'
+      : '';
+    elements.computeNote.textContent = `Loaded in ${threadMode} mode using ${activeThreads} CPU thread${activeThreads === 1 ? '' : 's'}.${gpuNote} Unload and reload to switch modes.`;
     elements.promptSuggestion?.removeAttribute('disabled');
     elements.runtimeDot.classList.add('accelerated');
     elements.runtimeLabel.textContent = 'Model ready on this device';
