@@ -866,8 +866,8 @@ h2 {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.question-token-count { margin: 0 0 8px; color: #8b8e7c; font: 500 9px ui-monospace, SFMono-Regular, Menlo, monospace; }
-.question-token-count[hidden] { display: none; }
+.question-token-count, .answer-token-count { margin: 0 0 5px; color: #8b8e7c; font: 500 9px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.question-token-count[hidden], .answer-token-count[hidden] { display: none; }
 .message-assistant .message-content:empty::after { display: inline-block; width: 6px; height: 13px; background: #9ba66f; content: ''; vertical-align: -2px; animation: blink 900ms steps(2) infinite; }
 
 .chat-composer {
@@ -1191,7 +1191,8 @@ h2 {
 :root[data-theme="dark"] .chat-feed::-webkit-scrollbar-thumb:hover { background-color: #627477; }
 :root[data-theme="dark"] .thinking-content { border-color: #34434a; color: #b7c1ba; }
 :root[data-theme="dark"] .thinking-block summary { color: #c4d394; }
-:root[data-theme="dark"] .question-token-count { color: #a4b09f; }
+:root[data-theme="dark"] .question-token-count,
+:root[data-theme="dark"] .answer-token-count { color: #a4b09f; }
 :root[data-theme="dark"] .model-tip,
 :root[data-theme="dark"] .model-tip b,
 :root[data-theme="dark"] .progress-heading { color: #aab5ae; }

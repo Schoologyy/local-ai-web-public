@@ -742,7 +742,10 @@ function addMessage(role, text) {
     const questionTokenCount = document.createElement('p');
     questionTokenCount.className = 'question-token-count';
     questionTokenCount.hidden = true;
-    message.append(questionTokenCount);
+    const answerTokenCount = document.createElement('p');
+    answerTokenCount.className = 'answer-token-count';
+    answerTokenCount.hidden = true;
+    message.append(questionTokenCount, answerTokenCount);
   }
 
   const content = document.createElement('p');
@@ -887,6 +890,7 @@ async function sendMessage(event) {
   const thinkingSummary = thinkingBlock?.querySelector('summary');
   const thinkingContent = responseElement.parentElement.querySelector('.thinking-content');
   const questionTokenCount = responseElement.parentElement.querySelector('.question-token-count');
+  const answerTokenCount = responseElement.parentElement.querySelector('.answer-token-count');
   const thinkingParser = createThinkingStreamParser();
   if (thinkingBlock) {
     thinkingBlock.hidden = false;
@@ -919,6 +923,18 @@ async function sendMessage(event) {
         : 'Model thinking';
     }
     if (thinkingContent) thinkingContent.textContent = pendingThinking;
+  }
+
+  async function updateAnswerTokenCount(partial = false) {
+    if (!answerTokenCount || !pendingAnswer) return;
+    try {
+      const answerTokens = await engine.tokenize(pendingAnswer);
+      answerTokenCount.textContent = `Answer${partial ? ' so far' : ''}: ${answerTokens.length.toLocaleString()} tokens`;
+    } catch (error) {
+      console.warn('Could not count answer tokens.', error);
+      answerTokenCount.textContent = 'Answer token count unavailable';
+    }
+    answerTokenCount.hidden = false;
   }
 
   function updateSpeed(isFinal = false, measuredTokenCount = generatedTokenCount || generatedChunks) {
@@ -1015,6 +1031,7 @@ async function sendMessage(event) {
     flushResponse();
     assistantMessage.content = pendingAnswer;
     finishThinking();
+    await updateAnswerTokenCount();
     if (!generatedTokenCount) generatedTokenCount = generatedChunks;
     updateSpeed(true, generatedTokenCount);
     if (firstTokenAt && !abortController.signal.aborted) {
@@ -1028,6 +1045,7 @@ async function sendMessage(event) {
     if (abortController.signal.aborted) {
       flushResponse();
       finishThinking();
+      await updateAnswerTokenCount(true);
       elements.speedStatus.textContent = 'Response stopped';
     } else {
       console.error('Local generation failed.', error);
