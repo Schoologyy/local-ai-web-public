@@ -275,13 +275,10 @@ h1 span { color: #788451; }
 .contact-copy strong { overflow-wrap: anywhere; font-size: 13px; font-weight: 650; }
 .contact-copy > span:last-child { color: #81837a; font-size: 10px; }
 .contact-arrow { color: #859065; font-size: 16px; }
-.footer-contact { display: inline-flex; min-height: 32px; align-items: center; margin-left: 12px; padding: 0 13px; border: 1px solid #dfe3d1; border-radius: 999px; color: #53613b; background: #eff1e7; font: 650 11px Inter, ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; text-decoration: none; transition: background 140ms ease, border-color 140ms ease; }
-.footer-contact:hover { border-color: #cbd2b4; color: #424f2b; background: #e7ebd9; }
+.footer-contact, .footer-policy-link { display: inline-flex; min-height: 32px; align-items: center; justify-content: center; margin: 0; padding: 0 13px; border: 1px solid #dfe3d1; border-radius: 999px; color: #53613b; background: #eff1e7; cursor: pointer; font: 650 11px Inter, ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; text-decoration: none; white-space: nowrap; transition: background 140ms ease, border-color 140ms ease; }
+.footer-contact:hover, .footer-policy-link:hover { border-color: #cbd2b4; color: #424f2b; background: #e7ebd9; }
 .footer-actions { display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex-wrap: wrap; }
 .footer-actions > span { margin-right: 4px; }
-.footer-actions .footer-contact { margin-left: 0; }
-.footer-policy-link { padding: 5px 7px; border: 0; color: #73776a; background: transparent; cursor: pointer; font: 500 9px Inter, ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; text-decoration: underline; text-underline-offset: 2px; }
-.footer-policy-link:hover { color: #424f2b; }
 .cookie-notice { position: fixed; z-index: 20; right: 22px; bottom: 20px; display: flex; width: min(520px, calc(100vw - 32px)); align-items: center; gap: 20px; padding: 18px 20px; border: 1px solid #dfe3d1; border-radius: 14px; color: #34372d; background: #fffefa; box-shadow: 0 14px 45px #24262024; }
 .cookie-notice-copy { min-width: 0; flex: 1; }
 .cookie-notice-copy strong { font-size: 12px; font-weight: 700; }
@@ -1139,11 +1136,11 @@ h2 {
 :root[data-theme="dark"] .contact-icon-email { color: #c6b8eb; background: #332f43; }
 :root[data-theme="dark"] .contact-icon-phone { color: #e6b494; background: #3b302b; }
 :root[data-theme="dark"] .contact-label { color: #aeb995; }
-:root[data-theme="dark"] .contact-arrow,
-:root[data-theme="dark"] .footer-contact { border-color: #46563e; color: #d2e69b; background: #29372f; }
-:root[data-theme="dark"] .footer-contact:hover { border-color: #64784f; color: #e0efb8; background: #354438; }
-:root[data-theme="dark"] .footer-policy-link { color: #bcc7bb; }
-:root[data-theme="dark"] .footer-policy-link:hover { color: #d8e9ae; }
+:root[data-theme="dark"] .contact-arrow { color: #d2e69b; }
+:root[data-theme="dark"] .footer-contact,
+:root[data-theme="dark"] .footer-policy-link { border-color: #46563e; color: #d2e69b; background: #29372f; }
+:root[data-theme="dark"] .footer-contact:hover,
+:root[data-theme="dark"] .footer-policy-link:hover { border-color: #64784f; color: #e0efb8; background: #354438; }
 :root[data-theme="dark"] .cookie-notice { border-color: #3b4942; color: #e4e9e2; background: #202c32; box-shadow: 0 14px 45px #00000055; }
 :root[data-theme="dark"] .cookie-notice-copy p { color: #b7c1ba; }
 :root[data-theme="dark"] .cookie-notice-copy a,
