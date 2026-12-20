@@ -18,6 +18,8 @@ export default defineConfig({
         chat: resolve(sourceRoot, 'chat.html'),
         models: resolve(sourceRoot, 'models.html'),
         contact: resolve(sourceRoot, 'contact.html'),
+        privacy: resolve(sourceRoot, 'privacy.html'),
+        terms: resolve(sourceRoot, 'terms.html'),
       },
     },
   },

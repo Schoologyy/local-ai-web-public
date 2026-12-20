@@ -2,7 +2,7 @@
 
 A static, GitHub Pages-ready chat interface for loading and running a GGUF model in your browser with [wllama](https://github.com/ngxson/wllama). The model file is read locally by the browser and is not uploaded. The `.bat` and `.exe` files shown in the reference image are not needed or executed.
 
-The homepage includes original vector artwork and a light/dark theme toggle that remembers your choice across pages. A **Contact** link at the bottom of each page opens the contact page.
+The homepage includes original vector artwork and a light/dark theme toggle that remembers your choice across pages. **Contact**, **Privacy**, and **Terms** links are available at the bottom of the pages. A dismissible cookie and browser-storage notice explains the site’s local storage; Local Studio does not use tracking cookies.
 
 ## Run locally
 
@@ -17,7 +17,7 @@ Choose **Keep device responsive** to use about half of the CPU threads reported 
 
 The tokens-per-second estimate learns from completed replies and is saved locally per model, compute mode, and runtime. It becomes available after the first completed reply on that setup; the current reply’s live rate is shown while generating.
 
-You can stop a response, export a conversation as Markdown, and revisit completed conversations from **Previous chats**. Use **Manage saved chats** to open or delete any saved conversation directly from its list. Chat history is stored locally in IndexedDB (not cookies) to avoid cookie size limits; it stays in this browser on this device and is not synced or sent to a server. The **Delete saved** control also removes the currently selected conversation. In browsers that support the File System Access API, **Remember this file on this device** saves a local file reference in browser storage, not a copy of the model; reopening it may require granting file access again. The standard file picker and drag-and-drop continue to work in other browsers.
+You can stop a response, export a conversation as Markdown, and revisit completed conversations from **Previous chats**. Use **Manage saved chats** to open or delete any saved conversation directly from its list. Chat history is stored locally in IndexedDB (not cookies) to avoid cookie size limits; it stays in this browser on this device and is not synced or sent to a server. The theme, notice dismissal, and performance estimates use localStorage. The **Delete saved** control also removes the currently selected conversation. In browsers that support the File System Access API, **Remember this file on this device** saves a local file reference in browser storage, not a copy of the model; reopening it may require granting file access again. The standard file picker and drag-and-drop continue to work in other browsers.
 
 Use a current Safari, Chrome, Edge, or Firefox release on desktop or mobile. CPU WebAssembly is the fallback when WebGPU is unavailable. Browsers or hosting environments that do not enable cross-origin isolation will run single-threaded WebAssembly; the app reports this and keeps model loading/chat available. Performance and maximum usable model size still depend on device memory and browser limits, so support cannot be guaranteed for every device or OS.
 
@@ -31,7 +31,7 @@ This project supports GitHub Pages **Deploy from a branch**. Build the productio
 
 ```sh
 npm run publish:branch
-git add index.html chat.html models.html contact.html assets favicon.svg coi-serviceworker.js .nojekyll
+git add index.html chat.html models.html contact.html privacy.html terms.html assets favicon.svg coi-serviceworker.js .nojekyll
 git commit -m "Build website for GitHub Pages"
 git push
 ```

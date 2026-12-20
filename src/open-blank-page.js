@@ -1,4 +1,5 @@
 import './theme-toggle.js';
+import './cookie-notice.js';
 
 const button = document.querySelector('#open-blank-page');
 const status = document.querySelector('#blank-page-status');
