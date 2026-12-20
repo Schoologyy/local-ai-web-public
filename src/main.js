@@ -738,6 +738,11 @@ function addMessage(role, text) {
     thinkingContent.className = 'thinking-content';
     thinking.append(summary, thinkingContent);
     message.append(thinking);
+
+    const questionTokenCount = document.createElement('p');
+    questionTokenCount.className = 'question-token-count';
+    questionTokenCount.hidden = true;
+    message.append(questionTokenCount);
   }
 
   const content = document.createElement('p');
@@ -881,6 +886,7 @@ async function sendMessage(event) {
   const thinkingBlock = responseElement.parentElement.querySelector('.thinking-block');
   const thinkingSummary = thinkingBlock?.querySelector('summary');
   const thinkingContent = responseElement.parentElement.querySelector('.thinking-content');
+  const questionTokenCount = responseElement.parentElement.querySelector('.question-token-count');
   const thinkingParser = createThinkingStreamParser();
   if (thinkingBlock) {
     thinkingBlock.hidden = false;
@@ -944,6 +950,20 @@ async function sendMessage(event) {
   }
 
   try {
+    try {
+      const questionTokens = await engine.tokenize(prompt);
+      if (questionTokenCount) {
+        questionTokenCount.textContent = `Your question: ${questionTokens.length.toLocaleString()} tokens`;
+        questionTokenCount.hidden = false;
+      }
+    } catch (error) {
+      console.warn('Could not count question tokens.', error);
+      if (questionTokenCount) {
+        questionTokenCount.textContent = 'Question token count unavailable';
+        questionTokenCount.hidden = false;
+      }
+    }
+
     const boundedMessages = await trimConversationToTokenBudget(conversation, engine, 896);
     const stream = await engine.createChatCompletion({
       messages: boundedMessages,
