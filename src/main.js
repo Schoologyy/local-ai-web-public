@@ -2,6 +2,7 @@ import { Wllama } from '@wllama/wllama';
 import wasmUrl from '@wllama/wllama/esm/wasm/wllama.wasm?url';
 import { createThinkingStreamParser, trimConversationToTokenBudget } from './chat-context.js';
 import { getComputeThreads, getSpeedEstimateKey } from './compute-profile.js';
+import { canUseDiskBackedModel, stageModelInOPFS } from './disk-backed-model.js';
 import './open-blank-page.js';
 import './style.css';
 
@@ -21,6 +22,7 @@ const elements = {
   loadProgress: document.querySelector('#load-progress'),
   loadStatus: document.querySelector('#load-status'),
   loadEta: document.querySelector('#load-eta'),
+  progressBar: document.querySelector('#progress-bar'),
   runtimeDot: document.querySelector('#runtime-dot'),
   runtimeLabel: document.querySelector('#runtime-label'),
   runtimeDetail: document.querySelector('#runtime-detail'),
@@ -55,6 +57,7 @@ let selectedFile = null;
 let selectedFileHandle = null;
 let rememberedFileHandle = null;
 let modelLoaded = false;
+let diskBackedModelCleanup = null;
 let isGenerating = false;
 let isLoading = false;
 let activeAbortController = null;
@@ -213,6 +216,14 @@ window.addEventListener('beforeunload', (event) => {
   if (!hasUnsavedPageState()) return;
   event.preventDefault();
   event.returnValue = '';
+});
+
+window.addEventListener('pagehide', () => {
+  if (diskBackedModelCleanup) {
+    diskBackedModelCleanup().catch((error) => {
+      console.error('Could not remove the temporary disk-backed model copy when closing the page.', error);
+    });
+  }
 });
 
 function formatBytes(bytes) {
@@ -475,10 +486,19 @@ function updateMemoryCheck(file) {
   if (typeof deviceMemoryGb === 'number' && deviceMemoryGb > 0) {
     const warning = estimatedMemoryGb > deviceMemoryGb * 0.75;
     elements.memoryCheck.classList.toggle('warning', warning);
-    elements.memoryCheck.textContent = `Rough estimate: about ${estimatedMemoryGb.toFixed(1)} GB of memory including runtime overhead; this browser reports about ${deviceMemoryGb} GB of device memory. ${warning ? 'This model may not fit.' : 'Actual free memory may be lower.'}`;
+    elements.memoryCheck.textContent = `Rough estimate: about ${estimatedMemoryGb.toFixed(1)} GB of memory including runtime overhead; this browser reports about ${deviceMemoryGb} GB of device memory. ${warning ? 'This model may not fit.' : 'Actual free memory may be lower.'}${getDiskBackedModelNote(file)}`;
   } else {
-    elements.memoryCheck.textContent = `Memory availability is not exposed by this browser. The ${formatBytes(file.size)} model file will need additional memory while running.`;
+    elements.memoryCheck.textContent = `Memory availability is not exposed by this browser. The ${formatBytes(file.size)} model file will need additional memory while running.${getDiskBackedModelNote(file)}`;
   }
+}
+
+function getDiskBackedModelNote(file) {
+  if (file.size < 2 * 1024 ** 3) return '';
+  const supportsAsyncFileRead = typeof WebAssembly.Suspending === 'function';
+  const supportsOPFS = typeof navigator.storage?.getDirectory === 'function';
+  return canUseDiskBackedModel(file.size, { supportsAsyncFileRead, supportsOPFS })
+    ? ' A temporary copy can be read from browser disk storage on demand; this needs about the same amount of extra free storage. The browser still controls RAM use.'
+    : ' Disk-backed loading is unavailable in this browser, so the original file will be loaded normally.';
 }
 
 async function refreshRecentModelButton() {
@@ -541,6 +561,7 @@ function selectModel(file, fileHandle = null, isRemembered = false) {
 
 async function resetModelSelection() {
   if (isLoading || isGenerating) return;
+  let cleanupError = null;
   if (modelLoaded) {
     try {
       await engine.exit();
@@ -549,6 +570,15 @@ async function resetModelSelection() {
       showError(error instanceof Error ? error.message : 'Could not unload the model.');
       return;
     }
+  }
+  if (diskBackedModelCleanup) {
+    try {
+      await diskBackedModelCleanup();
+    } catch (error) {
+      console.error('Could not remove the temporary disk-backed model copy.', error);
+      cleanupError = error;
+    }
+    diskBackedModelCleanup = null;
   }
   modelLoaded = false;
   selectedFile = null;
@@ -573,6 +603,9 @@ async function resetModelSelection() {
   elements.speedStatus.textContent = 'Waiting for chat';
   elements.contextStatus.textContent = 'Context: 3,072 tokens';
   updateSpeedEstimate();
+  if (cleanupError) {
+    showError('The model was unloaded, but its temporary browser-storage copy could not be removed.');
+  }
   elements.promptSuggestion?.setAttribute('disabled', '');
   clearConversation();
   setRuntimeStatus();
@@ -779,6 +812,8 @@ async function loadModel() {
   elements.computeOptions.disabled = true;
   elements.removeModel.disabled = true;
   elements.loadProgress.hidden = false;
+  elements.progressBar.style.width = '';
+  elements.progressBar.parentElement.classList.remove('staging');
   elements.loadStatus.textContent = warmup
     ? `Loading ${selectedFile.name} and warming up for a faster first reply…`
     : `Loading ${selectedFile.name}…`;
@@ -791,9 +826,35 @@ async function loadModel() {
   };
   updateLoadEta();
   const etaTimer = window.setInterval(updateLoadEta, 1000);
+  let stagedModel = null;
+  let diskBackedMessage = '';
 
   try {
-    await engine.loadModel([selectedFile], {
+    const supportsAsyncFileRead = typeof WebAssembly.Suspending === 'function';
+    const supportsOPFS = typeof navigator.storage?.getDirectory === 'function';
+    if (canUseDiskBackedModel(selectedFile.size, { supportsAsyncFileRead, supportsOPFS })) {
+      try {
+        elements.loadStatus.textContent = 'Preparing a temporary disk-backed model copy…';
+        elements.progressBar.parentElement.classList.add('staging');
+        stagedModel = await stageModelInOPFS(selectedFile, engine.cacheManager, (copied, total) => {
+          elements.progressBar.style.width = `${(copied / total) * 100}%`;
+          elements.loadStatus.textContent = `Copying model to browser storage… ${Math.round((copied / total) * 100)}%`;
+        });
+        elements.progressBar.parentElement.classList.remove('staging');
+        elements.progressBar.style.width = '';
+        diskBackedMessage = 'The model is being read from temporary browser storage as needed; actual RAM use is still controlled by the browser.';
+      } catch (error) {
+        console.warn('Disk-backed model preparation failed; using the original file.', error);
+        diskBackedMessage = `Disk-backed loading was unavailable (${error instanceof Error ? error.message : 'browser storage error'}); using the original file instead.`;
+      }
+      elements.loadStatus.textContent = stagedModel
+        ? `Loading ${selectedFile.name} from browser storage…`
+        : `Loading ${selectedFile.name} from its original file…`;
+    } else if (selectedFile.size >= 2 * 1024 ** 3) {
+      diskBackedMessage = 'Disk-backed loading is unavailable in this browser; the original file is loaded normally.';
+    }
+
+    await engine.loadModel([stagedModel?.blob ?? selectedFile], {
       n_ctx: 3072,
       n_threads: computeThreads,
       n_parallel: 1,
@@ -804,6 +865,7 @@ async function loadModel() {
       reasoning_budget_tokens: -1,
       warmup,
     });
+    diskBackedModelCleanup = stagedModel?.dispose ?? null;
     recordLoadDuration(selectedFile, warmup, (Date.now() - loadStartedAt) / 1000);
     modelLoaded = true;
     elements.loadProgress.hidden = true;
@@ -826,18 +888,33 @@ async function loadModel() {
     elements.promptSuggestion?.removeAttribute('disabled');
     elements.runtimeDot.classList.add('accelerated');
     elements.runtimeLabel.textContent = 'Model ready on this device';
-    elements.runtimeDetail.textContent = warmup
+    const startupNote = warmup
       ? 'Model warmed up for a quicker first reply. Q8 cache keeps memory use lower.'
       : 'Fast-loading mode skipped warmup. The first reply may take longer; Q8 cache keeps memory use lower.';
+    elements.runtimeDetail.textContent = [diskBackedMessage, startupNote].filter(Boolean).join(' ');
     elements.chatInput.focus();
   } catch (error) {
     console.error('Could not load the selected GGUF model.', error);
+    let cleanupFailed = false;
+    if (stagedModel) {
+      try {
+        await stagedModel.dispose();
+      } catch (cleanupError) {
+        console.error('Could not remove the temporary disk-backed model copy.', cleanupError);
+        cleanupFailed = true;
+      }
+    }
+    elements.progressBar.parentElement.classList.remove('staging');
+    elements.progressBar.style.width = '';
     elements.loadProgress.hidden = true;
     elements.loadButton.classList.remove('loading');
     elements.loadButton.disabled = false;
     elements.startupOptions.disabled = false;
     elements.computeOptions.disabled = false;
-    setError(error instanceof Error ? error.message : 'The model could not be loaded.');
+    const loadError = error instanceof Error ? error.message : 'The model could not be loaded.';
+    setError(cleanupFailed
+      ? `${loadError} The temporary browser-storage copy could not be removed.`
+      : loadError);
   } finally {
     isLoading = false;
     window.clearInterval(etaTimer);
