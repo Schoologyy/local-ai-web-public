@@ -2,7 +2,11 @@ import { Wllama } from '@wllama/wllama';
 import wasmUrl from '@wllama/wllama/esm/wasm/wllama.wasm?url';
 import { createThinkingStreamParser, trimConversationToTokenBudget } from './chat-context.js';
 import { getComputeThreads, getSpeedEstimateKey } from './compute-profile.js';
-import { canUseDiskBackedModel, stageModelInOPFS } from './disk-backed-model.js';
+import {
+  canUseDiskBackedModel,
+  isLargerThanReportedRam,
+  stageModelInOPFS,
+} from './disk-backed-model.js';
 import './open-blank-page.js';
 import './style.css';
 
@@ -493,12 +497,20 @@ function updateMemoryCheck(file) {
 }
 
 function getDiskBackedModelNote(file) {
-  if (file.size < 2 * 1024 ** 3) return '';
+  const deviceMemoryGb = navigator.deviceMemory;
+  if (!Number.isFinite(deviceMemoryGb) || deviceMemoryGb <= 0) {
+    return ' Disk-backed loading is disabled because this browser does not report device RAM.';
+  }
+  if (!isLargerThanReportedRam(file.size, deviceMemoryGb)) return '';
   const supportsAsyncFileRead = typeof WebAssembly.Suspending === 'function';
   const supportsOPFS = typeof navigator.storage?.getDirectory === 'function';
-  return canUseDiskBackedModel(file.size, { supportsAsyncFileRead, supportsOPFS })
+  return canUseDiskBackedModel(file.size, {
+    deviceMemoryGb,
+    supportsAsyncFileRead,
+    supportsOPFS,
+  })
     ? ' A temporary copy can be read from browser disk storage on demand; this needs about the same amount of extra free storage. The browser still controls RAM use.'
-    : ' Disk-backed loading is unavailable in this browser, so the original file will be loaded normally.';
+    : ' This file exceeds the browser-reported device RAM, but disk-backed loading is unavailable in this browser; the original file will be loaded normally.';
 }
 
 async function refreshRecentModelButton() {
@@ -832,7 +844,12 @@ async function loadModel() {
   try {
     const supportsAsyncFileRead = typeof WebAssembly.Suspending === 'function';
     const supportsOPFS = typeof navigator.storage?.getDirectory === 'function';
-    if (canUseDiskBackedModel(selectedFile.size, { supportsAsyncFileRead, supportsOPFS })) {
+    const deviceMemoryGb = navigator.deviceMemory;
+    if (canUseDiskBackedModel(selectedFile.size, {
+      deviceMemoryGb,
+      supportsAsyncFileRead,
+      supportsOPFS,
+    })) {
       try {
         elements.loadStatus.textContent = 'Preparing a temporary disk-backed model copy…';
         elements.progressBar.parentElement.classList.add('staging');
@@ -850,8 +867,8 @@ async function loadModel() {
       elements.loadStatus.textContent = stagedModel
         ? `Loading ${selectedFile.name} from browser storage…`
         : `Loading ${selectedFile.name} from its original file…`;
-    } else if (selectedFile.size >= 2 * 1024 ** 3) {
-      diskBackedMessage = 'Disk-backed loading is unavailable in this browser; the original file is loaded normally.';
+    } else if (isLargerThanReportedRam(selectedFile.size, deviceMemoryGb)) {
+      diskBackedMessage = 'This file exceeds the browser-reported device RAM, but disk-backed loading is unavailable in this browser; the original file is loaded normally.';
     }
 
     await engine.loadModel([stagedModel?.blob ?? selectedFile], {

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   canUseDiskBackedModel,
-  DISK_BACKED_MODEL_THRESHOLD,
+  isLargerThanReportedRam,
   stageModelInOPFS,
 } from '../src/disk-backed-model.js';
 
@@ -10,23 +10,41 @@ afterEach(() => {
 });
 
 describe('canUseDiskBackedModel', () => {
-  it('requires a large file and both browser storage capabilities', () => {
-    expect(canUseDiskBackedModel(DISK_BACKED_MODEL_THRESHOLD, {
+  const deviceMemoryGb = 8;
+  const largerThanRamFileSize = deviceMemoryGb * 1024 ** 3 + 1;
+
+  it('only enables disk-backed loading above reported RAM with both browser capabilities', () => {
+    expect(canUseDiskBackedModel(largerThanRamFileSize, {
+      deviceMemoryGb,
       supportsAsyncFileRead: true,
       supportsOPFS: true,
     })).toBe(true);
-    expect(canUseDiskBackedModel(DISK_BACKED_MODEL_THRESHOLD - 1, {
+    expect(canUseDiskBackedModel(deviceMemoryGb * 1024 ** 3, {
+      deviceMemoryGb,
       supportsAsyncFileRead: true,
       supportsOPFS: true,
     })).toBe(false);
-    expect(canUseDiskBackedModel(DISK_BACKED_MODEL_THRESHOLD, {
+    expect(canUseDiskBackedModel(largerThanRamFileSize, {
+      deviceMemoryGb: undefined,
+      supportsAsyncFileRead: true,
+      supportsOPFS: true,
+    })).toBe(false);
+    expect(canUseDiskBackedModel(largerThanRamFileSize, {
+      deviceMemoryGb,
       supportsAsyncFileRead: false,
       supportsOPFS: true,
     })).toBe(false);
-    expect(canUseDiskBackedModel(DISK_BACKED_MODEL_THRESHOLD, {
+    expect(canUseDiskBackedModel(largerThanRamFileSize, {
+      deviceMemoryGb,
       supportsAsyncFileRead: true,
       supportsOPFS: false,
     })).toBe(false);
+  });
+
+  it('reports whether a file exceeds the approximate RAM amount', () => {
+    expect(isLargerThanReportedRam(largerThanRamFileSize, deviceMemoryGb)).toBe(true);
+    expect(isLargerThanReportedRam(deviceMemoryGb * 1024 ** 3, deviceMemoryGb)).toBe(false);
+    expect(isLargerThanReportedRam(largerThanRamFileSize, undefined)).toBe(false);
   });
 });
 

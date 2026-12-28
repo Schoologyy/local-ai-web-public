@@ -1,10 +1,14 @@
-export const DISK_BACKED_MODEL_THRESHOLD = 2 * 1024 ** 3;
+export function isLargerThanReportedRam(fileSize, deviceMemoryGb) {
+  return Number.isFinite(deviceMemoryGb)
+    && deviceMemoryGb > 0
+    && fileSize > deviceMemoryGb * 1024 ** 3;
+}
 
 export function canUseDiskBackedModel(
   fileSize,
-  { supportsAsyncFileRead, supportsOPFS },
+  { deviceMemoryGb, supportsAsyncFileRead, supportsOPFS },
 ) {
-  return fileSize >= DISK_BACKED_MODEL_THRESHOLD
+  return isLargerThanReportedRam(fileSize, deviceMemoryGb)
     && supportsAsyncFileRead
     && supportsOPFS;
 }
