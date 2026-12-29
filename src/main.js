@@ -299,7 +299,7 @@ function openModelDatabase() {
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error('Could not open local model storage.'));
-    request.onblocked = () => reject(new Error('Close other Locoly tabs to update local storage.'));
+    request.onblocked = () => reject(new Error('Close other Localy tabs to update local storage.'));
   });
 }
 
