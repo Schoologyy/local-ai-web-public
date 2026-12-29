@@ -40,6 +40,8 @@ git push
 
 In **Settings → Pages**, select **Deploy from a branch**, branch `main`, and folder `/(root)`. GitHub Pages will then serve the generated site and its bundled WebAssembly runtime. Run `npm run publish:branch` again whenever you change the app.
 
+Production JavaScript bundles are obfuscated and source maps are disabled to discourage casual inspection. This is only an obstacle, not protection: code that runs in a browser can still be recovered, and this public repository exposes the original source. Keep secrets and sensitive business logic off the client.
+
 The site must be opened over HTTPS or localhost for browser features such as WebGPU. GitHub Pages provides HTTPS automatically.
 
 ## Development checks
@@ -53,3 +55,4 @@ npm run test:e2e
 ```
 
 The Playwright suite runs the actual app with inference replaced by a deterministic test runtime. It covers core chat/catalog interactions and checks the pages for WCAG 2.1 A/AA accessibility violations in Chromium and Firefox. Bundle checks enforce compressed JavaScript/CSS and raw WebAssembly size budgets in CI.
+The production-browser test also verifies the obfuscated build loads and that JavaScript source maps are absent.

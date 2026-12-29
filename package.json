@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/obfuscate-build.js",
     "publish:branch": "npm run build && node scripts/publish-branch.js",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:production": "PLAYWRIGHT_PREVIEW=1 playwright test --grep @production",
     "check:bundle": "node scripts/check-bundle-size.js"
   },
   "dependencies": {
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
+    "javascript-obfuscator": "5.9.1",
     "vite": "8.4.3",
     "vitest": "^5.1.2"
   }

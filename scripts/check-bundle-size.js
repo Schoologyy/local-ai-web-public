@@ -12,6 +12,11 @@ const budgets = {
 const assetNames = await readdir(assetsDirectory);
 let failed = false;
 
+const sourceMapFiles = assetNames.filter((name) => name.endsWith('.map'));
+if (sourceMapFiles.length) {
+  throw new Error(`Production assets must not include source maps: ${sourceMapFiles.join(', ')}`);
+}
+
 for (const [label, budget] of Object.entries(budgets)) {
   const files = assetNames.filter((name) => name.endsWith(budget.extension));
   if (!files.length) {
@@ -21,6 +26,9 @@ for (const [label, budget] of Object.entries(budgets)) {
   let totalBytes = 0;
   for (const name of files) {
     const content = await readFile(resolve(assetsDirectory, name));
+    if (content.includes(Buffer.from('sourceMappingURL='))) {
+      throw new Error(`Source map reference found in ${name}.`);
+    }
     totalBytes += budget.compressed ? gzipSync(content).byteLength : content.byteLength;
   }
 

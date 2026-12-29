@@ -12,6 +12,7 @@ export default defineConfig({
   build: {
     outDir: resolve(projectRoot, 'dist'),
     emptyOutDir: true,
+    sourcemap: false,
     rollupOptions: {
       input: {
         index: resolve(sourceRoot, 'index.html'),

@@ -10,9 +10,10 @@
     <meta name="theme-color" content="#f1f5f8" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <title>Chat — LOCALY</title>
-    <script type="module" crossorigin src="./assets/chat-B0WJi-55.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/open-blank-page-b73WqrZh.js">
-    <link rel="stylesheet" crossorigin href="./assets/open-blank-page-J-WE6E5m.css">
+    <script type="module" crossorigin src="./assets/chat-DrCuuChS.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/open-blank-page-ZIh3x8_-.js">
+    <link rel="modulepreload" crossorigin href="./assets/runtime-config-BtnPG3Gn.js">
+    <link rel="stylesheet" crossorigin href="./assets/open-blank-page-MbuE-Ct1.css">
   </head>
   <body class="chat-page">
     <div class="app-shell">
@@ -167,7 +168,10 @@
                 <button id="new-chat" class="clear-button" type="button">New chat</button>
                 <button id="delete-saved-chat" class="clear-button" type="button" disabled>Delete saved</button>
                 <button id="export-chat" class="clear-button" type="button" disabled>Export</button>
+                <button id="backup-chats" class="clear-button" type="button" disabled>Backup chats</button>
+                <button id="import-chats-button" class="clear-button" type="button">Import chats</button>
                 <button id="clear-chat" class="clear-button" type="button" disabled>Clear chat</button>
+                <input id="import-chats" class="file-input" type="file" accept=".json,application/json" aria-label="Choose a Localy chat backup" />
               </div>
             </div>
             <p id="chat-history-status" class="chat-history-status" role="status">Loading saved chats…</p>

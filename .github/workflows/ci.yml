@@ -22,3 +22,4 @@ jobs:
       - run: npm run check:bundle
       - run: npx playwright install --with-deps chromium firefox
       - run: npm run test:e2e
+      - run: npm run test:e2e:production
