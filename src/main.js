@@ -51,6 +51,8 @@ const elements = {
   newChat: document.querySelector('#new-chat'),
   deleteSavedChat: document.querySelector('#delete-saved-chat'),
   promptSuggestion: document.querySelector('.prompt-suggestion'),
+  workspace: document.querySelector('.workspace'),
+  toggleModelPanel: document.querySelector('#toggle-model-panel'),
 };
 
 const engine = new Wllama({ default: wasmUrl }, { suppressNativeLog: true });
@@ -546,6 +548,14 @@ function setRuntimeStatus() {
     : 'This browser will use WebAssembly on the CPU. Current Safari, Chrome, Edge, and Firefox versions are supported.';
 }
 
+function setModelPanelCollapsed(collapsed) {
+  elements.workspace.classList.toggle('model-panel-collapsed', collapsed);
+  elements.toggleModelPanel.setAttribute('aria-expanded', String(!collapsed));
+  const label = collapsed ? 'Show model panel' : 'Hide model panel';
+  elements.toggleModelPanel.setAttribute('aria-label', label);
+  elements.toggleModelPanel.title = label;
+}
+
 function selectModel(file, fileHandle = null, isRemembered = false) {
   if (!file) return;
   if (typeof WebAssembly === 'undefined') {
@@ -593,6 +603,7 @@ async function resetModelSelection() {
     diskBackedModelCleanup = null;
   }
   modelLoaded = false;
+  setModelPanelCollapsed(false);
   selectedFile = null;
   selectedFileHandle = null;
   elements.fileInput.value = '';
@@ -885,6 +896,7 @@ async function loadModel() {
     diskBackedModelCleanup = stagedModel?.dispose ?? null;
     recordLoadDuration(selectedFile, warmup, (Date.now() - loadStartedAt) / 1000);
     modelLoaded = true;
+    setModelPanelCollapsed(true);
     elements.loadProgress.hidden = true;
     elements.loadButton.textContent = 'Model ready';
     elements.loadButton.classList.add('ready');
@@ -1197,6 +1209,9 @@ elements.browseFiles.addEventListener('click', browseForModel);
 elements.reopenRecentModel.addEventListener('click', openSavedModel);
 elements.removeModel.addEventListener('click', resetModelSelection);
 elements.loadButton.addEventListener('click', loadModel);
+elements.toggleModelPanel.addEventListener('click', () => {
+  setModelPanelCollapsed(!elements.workspace.classList.contains('model-panel-collapsed'));
+});
 elements.stopButton.addEventListener('click', () => {
   if (!activeAbortController) return;
   elements.stopButton.disabled = true;

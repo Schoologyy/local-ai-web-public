@@ -11,7 +11,7 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <title>Chat — Locoly</title>
   </head>
-  <body>
+  <body class="chat-page">
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="./" aria-label="Locoly home">
@@ -37,7 +37,7 @@
 
       <main class="chat-main">
         <section class="workspace" aria-label="Local model workspace">
-          <aside class="model-panel">
+          <aside id="model-panel" class="model-panel">
             <div class="panel-heading">
               <div>
                 <span class="section-kicker">01 / MODEL</span>
@@ -154,9 +154,14 @@
 
           <section class="chat-panel" aria-label="Chat with your model">
             <div class="chat-header">
-              <div>
-                <span class="section-kicker">02 / CHAT</span>
-                <h2>Conversation</h2>
+              <div class="chat-title-group">
+                <button id="toggle-model-panel" class="panel-toggle" type="button" aria-controls="model-panel" aria-expanded="true" aria-label="Hide model panel" title="Hide model panel">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 5-7 7 7 7" /></svg>
+                </button>
+                <div>
+                  <span class="section-kicker">02 / CHAT</span>
+                  <h2>Conversation</h2>
+                </div>
               </div>
               <div class="chat-actions">
                 <label class="sr-only" for="chat-history">Open a saved chat</label>
