@@ -53,6 +53,8 @@ const elements = {
   promptSuggestion: document.querySelector('.prompt-suggestion'),
   workspace: document.querySelector('.workspace'),
   toggleModelPanel: document.querySelector('#toggle-model-panel'),
+  closeModelPanel: document.querySelector('#close-model-panel'),
+  modelPanelBackdrop: document.querySelector('#model-panel-backdrop'),
 };
 
 const engine = new Wllama({ default: wasmUrl }, { suppressNativeLog: true });
@@ -548,12 +550,16 @@ function setRuntimeStatus() {
     : 'This browser will use WebAssembly on the CPU. Current Safari, Chrome, Edge, and Firefox versions are supported.';
 }
 
-function setModelPanelCollapsed(collapsed) {
+function setModelPanelCollapsed(collapsed, overlayOpen = false) {
   elements.workspace.classList.toggle('model-panel-collapsed', collapsed);
+  elements.workspace.classList.toggle('model-panel-overlay-open', overlayOpen && !collapsed);
   elements.toggleModelPanel.setAttribute('aria-expanded', String(!collapsed));
-  const label = collapsed ? 'Show model panel' : 'Hide model panel';
+  const label = collapsed ? 'Show model panel' : overlayOpen ? 'Close model panel' : 'Hide model panel';
   elements.toggleModelPanel.setAttribute('aria-label', label);
   elements.toggleModelPanel.title = label;
+  if (overlayOpen && !collapsed) {
+    elements.closeModelPanel.focus();
+  }
 }
 
 function selectModel(file, fileHandle = null, isRemembered = false) {
@@ -1210,7 +1216,28 @@ elements.reopenRecentModel.addEventListener('click', openSavedModel);
 elements.removeModel.addEventListener('click', resetModelSelection);
 elements.loadButton.addEventListener('click', loadModel);
 elements.toggleModelPanel.addEventListener('click', () => {
-  setModelPanelCollapsed(!elements.workspace.classList.contains('model-panel-collapsed'));
+  const collapsed = elements.workspace.classList.contains('model-panel-collapsed');
+  if (collapsed) {
+    setModelPanelCollapsed(false, modelLoaded);
+  } else if (elements.workspace.classList.contains('model-panel-overlay-open')) {
+    setModelPanelCollapsed(true);
+    elements.toggleModelPanel.focus();
+  } else {
+    setModelPanelCollapsed(true);
+  }
+});
+elements.closeModelPanel.addEventListener('click', () => {
+  setModelPanelCollapsed(true);
+  elements.toggleModelPanel.focus();
+});
+elements.modelPanelBackdrop.addEventListener('click', () => {
+  setModelPanelCollapsed(true);
+  elements.toggleModelPanel.focus();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !elements.workspace.classList.contains('model-panel-overlay-open')) return;
+  setModelPanelCollapsed(true);
+  elements.toggleModelPanel.focus();
 });
 elements.stopButton.addEventListener('click', () => {
   if (!activeAbortController) return;

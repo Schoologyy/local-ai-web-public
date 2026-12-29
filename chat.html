@@ -10,9 +10,9 @@
     <meta name="theme-color" content="#f5f4ef" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <title>Chat — Locoly</title>
-    <script type="module" crossorigin src="./assets/chat-DdY8ZGg6.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/open-blank-page-CXinFCjN.js">
-    <link rel="stylesheet" crossorigin href="./assets/open-blank-page-2hCfEbaA.css">
+    <script type="module" crossorigin src="./assets/chat-C3TzA0Ub.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/open-blank-page-DLcVk_eg.js">
+    <link rel="stylesheet" crossorigin href="./assets/open-blank-page-DiLPODMK.css">
   </head>
   <body class="chat-page">
     <div class="app-shell">
@@ -46,7 +46,10 @@
                 <span class="section-kicker">01 / MODEL</span>
                 <h2>Your model</h2>
               </div>
-              <span class="model-icon" aria-hidden="true">✳</span>
+              <div class="model-panel-actions">
+                <span class="model-icon" aria-hidden="true">✳</span>
+                <button id="close-model-panel" class="panel-close" type="button" aria-label="Close model panel" title="Close model panel">×</button>
+              </div>
             </div>
 
             <input
@@ -154,6 +157,7 @@
             </div>
 
           </aside>
+          <button id="model-panel-backdrop" class="panel-backdrop" type="button" aria-label="Close model panel"></button>
 
           <section class="chat-panel" aria-label="Chat with your model">
             <div class="chat-header">
