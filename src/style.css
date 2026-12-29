@@ -48,8 +48,8 @@ button, a, input, select, textarea { touch-action: manipulation; }
   align-items: center;
   gap: 11px;
   color: var(--ink);
-  font: 800 17px Inter, ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -0.8px;
+  font: 750 15px Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.06em;
   text-decoration: none;
 }
 
@@ -59,11 +59,10 @@ button, a, input, select, textarea { touch-action: manipulation; }
   display: grid;
   place-items: center;
   border-radius: 5px;
-  color: #fff;
-  background: #345441;
-  font: 700 15px Inter, ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: 0;
+  color: var(--paper);
+  background: var(--deep-green);
 }
+.brand-mark svg { width: 25px; height: 25px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 
 .brand-light { font-weight: 500; }
 
