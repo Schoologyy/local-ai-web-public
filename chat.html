@@ -10,9 +10,9 @@
     <meta name="theme-color" content="#f5f4ef" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <title>Chat — Localy</title>
-    <script type="module" crossorigin src="./assets/chat-lbZ1nPMq.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/open-blank-page-BMfhMqgk.js">
-    <link rel="stylesheet" crossorigin href="./assets/open-blank-page-DiLPODMK.css">
+    <script type="module" crossorigin src="./assets/chat-BJfjLRK6.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/open-blank-page-BnAIqmsd.js">
+    <link rel="stylesheet" crossorigin href="./assets/open-blank-page-Ck0kj1hP.css">
   </head>
   <body class="chat-page">
     <div class="app-shell">
@@ -40,16 +40,13 @@
 
       <main class="chat-main">
         <section class="workspace" aria-label="Local model workspace">
-          <aside id="model-panel" class="model-panel">
+          <aside class="model-panel">
             <div class="panel-heading">
               <div>
                 <span class="section-kicker">01 / MODEL</span>
                 <h2>Your model</h2>
               </div>
-              <div class="model-panel-actions">
-                <span class="model-icon" aria-hidden="true">✳</span>
-                <button id="close-model-panel" class="panel-close" type="button" aria-label="Close model panel" title="Close model panel">×</button>
-              </div>
+              <span class="model-icon" aria-hidden="true">✳</span>
             </div>
 
             <input
@@ -157,18 +154,11 @@
             </div>
 
           </aside>
-          <button id="model-panel-backdrop" class="panel-backdrop" type="button" aria-label="Close model panel"></button>
-
           <section class="chat-panel" aria-label="Chat with your model">
             <div class="chat-header">
-              <div class="chat-title-group">
-                <button id="toggle-model-panel" class="panel-toggle" type="button" aria-controls="model-panel" aria-expanded="true" aria-label="Hide model panel" title="Hide model panel">
-                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 5-7 7 7 7" /></svg>
-                </button>
-                <div>
-                  <span class="section-kicker">02 / CHAT</span>
-                  <h2>Conversation</h2>
-                </div>
+              <div>
+                <span class="section-kicker">02 / CHAT</span>
+                <h2>Conversation</h2>
               </div>
               <div class="chat-actions">
                 <label class="sr-only" for="chat-history">Open a saved chat</label>
