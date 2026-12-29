@@ -8,7 +8,7 @@ function applyTheme(theme) {
   toggle?.setAttribute('aria-pressed', String(isDark));
   toggle?.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
   toggle?.setAttribute('title', `Switch to ${isDark ? 'light' : 'dark'} mode`);
-  if (themeColor) themeColor.content = isDark ? '#12191f' : '#f7f7f3';
+  if (themeColor) themeColor.content = isDark ? '#131d28' : '#f1f5f8';
 }
 
 applyTheme(localStorage.getItem(themeKey) === 'dark' ? 'dark' : 'light');

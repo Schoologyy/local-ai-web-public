@@ -7,7 +7,7 @@
       name="description"
       content="Run GGUF language models privately in your browser."
     />
-    <meta name="theme-color" content="#f7f7f3" />
+    <meta name="theme-color" content="#f1f5f8" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <title>Chat — Localy</title>
   </head>
@@ -15,21 +15,24 @@
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="./" aria-label="Localy home">
+          <span class="brand-mark" aria-hidden="true">L</span>
           <span>localy</span>
         </a>
         <nav class="site-nav" aria-label="Main navigation">
           <a class="site-nav-link" href="./">Home</a>
           <a class="site-nav-link active" href="./chat.html" aria-current="page">Chat</a>
           <a class="site-nav-link" href="./models.html"><span class="nav-label-wide">Model Library</span><span class="nav-label-compact">Models</span></a>
-          <button id="open-blank-page" class="site-nav-link blank-page-button" type="button" aria-label="Open the full page in a blank tab" title="Open in a blank tab">
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M11.5 3.5h5v5m-.5-4.5-7 7" /><path d="M15 11v4.5a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1H9" /></svg>
-          </button>
+          <button id="open-blank-page" class="site-nav-link blank-page-button" type="button" aria-label="Open the full page in a blank tab">Blank</button>
           <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
             <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.4 8.4 0 1 0 20.2 15.1Z" /></svg>
             <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
           </button>
           <span id="blank-page-status" class="sr-only" role="status"></span>
         </nav>
+        <div class="privacy-pill">
+          <span class="privacy-dot"></span>
+          Runs on your device
+        </div>
       </header>
 
       <main class="chat-main">
