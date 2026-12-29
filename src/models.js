@@ -3,6 +3,7 @@ import './open-blank-page.js';
 import {
   MODEL_CATALOG,
   getHuggingFaceSearchUrl,
+  getModelResourceEstimate,
   matchesModelCatalogEntry,
 } from './model-catalog.js';
 
@@ -41,6 +42,10 @@ function renderCatalog() {
     const description = document.createElement('p');
     description.className = 'model-description';
     description.textContent = model.description;
+    const estimate = getModelResourceEstimate(model);
+    const metadata = document.createElement('p');
+    metadata.className = 'model-metadata';
+    metadata.textContent = `${estimate.parameters} parameters · ${estimate.quantization} download estimate · ${estimate.contextTokens.toLocaleString()}-token Localy context · plan for about ${estimate.estimatedFreeRamGb} GB free RAM`;
     const tags = document.createElement('div');
     tags.className = 'model-tags';
     for (const tagText of model.tags) {
@@ -59,7 +64,7 @@ function renderCatalog() {
     arrow.textContent = '↗';
     link.append(arrow);
 
-    card.append(top, title, description, tags, link);
+    card.append(top, title, description, metadata, tags, link);
     grid.append(card);
     cardsByName.set(model.name, card);
   }

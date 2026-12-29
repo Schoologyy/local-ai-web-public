@@ -1,7 +1,13 @@
 import { Wllama } from '@wllama/wllama';
 import wasmUrl from '@wllama/wllama/esm/wasm/wllama.wasm?url';
 import { createThinkingStreamParser, trimConversationToTokenBudget } from './chat-context.js';
+import {
+  MAX_CHAT_BACKUP_BYTES,
+  parseChatBackup,
+  serializeChatBackup,
+} from './chat-backup.js';
 import { getComputeThreads, getSpeedEstimateKey } from './compute-profile.js';
+import { MODEL_CONTEXT_TOKENS } from './runtime-config.js';
 import {
   canUseDiskBackedModel,
   isLargerThanReportedRam,
@@ -43,6 +49,9 @@ const elements = {
   sendButton: document.querySelector('#send-button'),
   stopButton: document.querySelector('#stop-button'),
   exportChat: document.querySelector('#export-chat'),
+  backupChats: document.querySelector('#backup-chats'),
+  importChatsButton: document.querySelector('#import-chats-button'),
+  importChats: document.querySelector('#import-chats'),
   clearChat: document.querySelector('#clear-chat'),
   chatHistory: document.querySelector('#chat-history'),
   chatHistoryStatus: document.querySelector('#chat-history-status'),
@@ -197,7 +206,10 @@ async function enableThreadedWasmWhenAvailable() {
     const registration = await navigator.serviceWorker.register(workerUrl, { scope });
     if (navigator.serviceWorker.controller) {
       reloadForThreadedWasm();
-    } else if (registration.installing || registration.waiting || registration.active) {
+    } else if (registration && (registration.installing || registration.waiting || registration.active)) {
+      updateComputeNote();
+    } else {
+      isolationWorkerFailed = true;
       updateComputeNote();
     }
   } catch (error) {
@@ -334,6 +346,27 @@ async function saveChat(chat) {
   });
 }
 
+async function addChats(chats) {
+  const database = await openModelDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(CHAT_STORE, 'readwrite');
+    const store = transaction.objectStore(CHAT_STORE);
+    for (const chat of chats) store.add(chat);
+    transaction.oncomplete = () => {
+      database.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not import saved chats.'));
+    };
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not import saved chats.'));
+    };
+  });
+}
+
 async function deleteChat(chatId) {
   const database = await openModelDatabase();
   return new Promise((resolve, reject) => {
@@ -358,6 +391,8 @@ async function refreshSavedChats() {
   if (!window.indexedDB) {
     elements.chatHistory.disabled = true;
     elements.deleteSavedChat.disabled = true;
+    elements.backupChats.disabled = true;
+    elements.importChatsButton.disabled = true;
     elements.savedChatManager.hidden = true;
     elements.chatHistoryStatus.textContent = 'Saved chats are unavailable in this browser.';
     return;
@@ -417,6 +452,8 @@ async function refreshSavedChats() {
     elements.chatHistory.disabled = chats.length === 0 || isGenerating;
     elements.newChat.disabled = isGenerating;
     elements.deleteSavedChat.disabled = !elements.chatHistory.value || isGenerating;
+    elements.backupChats.disabled = chats.length === 0 || isGenerating;
+    elements.importChatsButton.disabled = isGenerating;
     elements.chatHistoryStatus.textContent = chats.length
       ? 'Saved only in this browser'
       : 'Your completed chats will be saved here';
@@ -613,7 +650,7 @@ async function resetModelSelection() {
   elements.sendButton.disabled = true;
   elements.tokensPerSecond.textContent = '—';
   elements.speedStatus.textContent = 'Waiting for chat';
-  elements.contextStatus.textContent = 'Context: 3,072 tokens';
+  elements.contextStatus.textContent = `Context: ${MODEL_CONTEXT_TOKENS.toLocaleString()} tokens`;
   updateSpeedEstimate();
   if (cleanupError) {
     showError('The model was unloaded, but its temporary browser-storage copy could not be removed.');
@@ -699,9 +736,7 @@ async function saveCurrentConversation() {
   const firstUserMessage = messages.find((message) => message.role === 'user')?.content;
   if (!firstUserMessage || !messages.some((message) => message.role === 'assistant')) return;
 
-  activeChatId ??= typeof globalThis.crypto?.randomUUID === 'function'
-    ? globalThis.crypto.randomUUID()
-    : `chat-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  activeChatId ??= createChatId();
   const title = firstUserMessage.replace(/\s+/g, ' ').trim().slice(0, 48) || 'New chat';
   await saveChat({
     id: activeChatId,
@@ -872,7 +907,7 @@ async function loadModel() {
     }
 
     await engine.loadModel([stagedModel?.blob ?? selectedFile], {
-      n_ctx: 3072,
+      n_ctx: MODEL_CONTEXT_TOKENS,
       n_threads: computeThreads,
       n_parallel: 1,
       cache_type_k: 'q8_0',
@@ -892,7 +927,7 @@ async function loadModel() {
     elements.chatInput.disabled = false;
     elements.clearChat.disabled = conversation.length === 0;
     elements.exportChat.disabled = conversation.length === 0;
-    elements.contextStatus.textContent = 'Context: 3,072 tokens; ~896 prompt tokens reserved';
+    elements.contextStatus.textContent = `Context: ${MODEL_CONTEXT_TOKENS.toLocaleString()} tokens; ~896 prompt tokens reserved`;
     updateSpeedEstimate();
     const activeThreads = engine.getNumThreads();
     const threadMode = computeMode === 'maximum'
@@ -958,6 +993,8 @@ async function sendMessage(event) {
   elements.chatHistory.disabled = true;
   elements.newChat.disabled = true;
   elements.deleteSavedChat.disabled = true;
+  elements.backupChats.disabled = true;
+  elements.importChatsButton.disabled = true;
   elements.savedChatList.querySelectorAll('button').forEach((button) => {
     button.disabled = true;
   });
@@ -1174,6 +1211,12 @@ async function sendMessage(event) {
   }
 }
 
+function createChatId() {
+  return typeof globalThis.crypto?.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : `chat-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 function exportConversation() {
   if (!conversation.length) return;
   const markdown = conversation
@@ -1187,6 +1230,67 @@ function exportConversation() {
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+}
+
+async function backupSavedChats() {
+  if (isGenerating) return;
+  try {
+    const chats = await getSavedChats();
+    if (!chats.length) {
+      elements.chatHistoryStatus.textContent = 'There are no saved chats to back up.';
+      return;
+    }
+    const backup = serializeChatBackup(chats);
+    const blobUrl = URL.createObjectURL(new Blob([backup], { type: 'application/json;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = `localy-chats-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    elements.chatHistoryStatus.textContent = `Backed up ${chats.length} saved ${chats.length === 1 ? 'chat' : 'chats'}.`;
+  } catch (error) {
+    console.error('Could not back up saved chats.', error);
+    elements.chatHistoryStatus.textContent = `Could not back up chats: ${error instanceof Error ? error.message : 'storage error'}`;
+  }
+}
+
+async function importSavedChats(file) {
+  if (!file || isGenerating) return;
+  try {
+    if (file.size > MAX_CHAT_BACKUP_BYTES) {
+      throw new Error('The chat backup is too large to import (maximum 25 MB).');
+    }
+    const chats = parseChatBackup(await file.text());
+    if (!chats.length) {
+      elements.chatHistoryStatus.textContent = 'This backup contains no chats.';
+      return;
+    }
+    if (!window.confirm(`Import ${chats.length} ${chats.length === 1 ? 'chat' : 'chats'}? Existing chats will not be changed.`)) return;
+
+    const importedIds = new Set((await getSavedChats()).map((chat) => chat.id));
+    const importedChats = chats.map((chat) => {
+      let id = chat.id;
+      if (importedIds.has(id)) {
+        id = createChatId();
+        while (importedIds.has(id)) id = createChatId();
+      }
+      importedIds.add(id);
+      return {
+        ...chat,
+        id,
+      };
+    });
+    await addChats(importedChats);
+    await refreshSavedChats();
+    elements.chatHistoryStatus.textContent = `Imported ${chats.length} ${chats.length === 1 ? 'chat' : 'chats'}. Existing chats were not changed.`;
+  } catch (error) {
+    console.error('Could not import saved chats.', error);
+    elements.chatHistoryStatus.textContent = `Could not import chats: ${error instanceof Error ? error.message : 'invalid backup'}`;
+  } finally {
+    elements.importChats.value = '';
+  }
 }
 
 elements.fileInput.addEventListener('change', (event) => {
@@ -1204,6 +1308,11 @@ elements.stopButton.addEventListener('click', () => {
   activeAbortController.abort();
 });
 elements.exportChat.addEventListener('click', exportConversation);
+elements.backupChats.addEventListener('click', backupSavedChats);
+elements.importChatsButton.addEventListener('click', () => elements.importChats.click());
+elements.importChats.addEventListener('change', (event) => {
+  void importSavedChats(event.target.files?.[0]);
+});
 elements.chatForm.addEventListener('submit', sendMessage);
 elements.chatHistory.addEventListener('change', (event) => {
   void openSavedChat(event.target.value);

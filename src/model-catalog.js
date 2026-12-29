@@ -1,3 +1,5 @@
+import { MODEL_CONTEXT_TOKENS } from './runtime-config.js';
+
 export const MODEL_CATALOG = [
   {
     name: 'Qwen3 0.6B', family: 'qwen', size: 'small', task: 'general',
@@ -136,6 +138,7 @@ export const MODEL_CATALOG = [
   },
   {
     name: 'Phi-4 Mini Instruct', family: 'phi', size: 'large', task: 'coding',
+    parameters: '3.8B',
     approximateSize: '~2.5 GB · Q4', description: 'A compact model suited to coding help and structured instructions.',
     tags: ['Coding', 'Instructions'], search: 'microsoft phi 4 mini instruct coding reasoning',
   },
@@ -154,7 +157,26 @@ export const MODEL_CATALOG = [
 export function getHuggingFaceSearchUrl(modelName) {
   const url = new URL('https://huggingface.co/models');
   url.searchParams.set('search', `${modelName} GGUF`);
+  url.searchParams.set('filter', 'gguf');
+  url.searchParams.set('sort', 'downloads');
+  url.searchParams.set('direction', '-1');
   return url.href;
+}
+
+export function getModelResourceEstimate(model) {
+  const size = model.approximateSize.match(/~([\d.]+)\s*GB/i);
+  const parameters = model.parameters ?? model.name.match(/(\d+(?:\.\d+)?)([BM])(?:\b|(?=-))/i)?.[0];
+  if (!size || !parameters) {
+    throw new Error(`Missing size or parameter metadata for ${model.name}.`);
+  }
+
+  return {
+    parameters: parameters.toUpperCase(),
+    quantization: 'Q4_K_M',
+    contextTokens: MODEL_CONTEXT_TOKENS,
+    approximateDownloadGb: Number(size[1]),
+    estimatedFreeRamGb: Math.max(2, Math.ceil(Number(size[1]) * 1.5 + 1)),
+  };
 }
 
 export function matchesModelCatalogEntry(model, filters) {

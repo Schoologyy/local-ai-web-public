@@ -19,11 +19,11 @@ Only when a model file is larger than the approximate device RAM reported by the
 
 The tokens-per-second estimate learns from completed replies and is saved locally per model, compute mode, and runtime. It becomes available after the first completed reply on that setup; the current reply’s live rate is shown while generating.
 
-You can stop a response, export a conversation as Markdown, and revisit completed conversations from **Previous chats**. Use **Manage saved chats** to open or delete any saved conversation directly from its list. Chat history is stored locally in IndexedDB (not cookies) to avoid cookie size limits; it stays in this browser on this device and is not synced or sent to a server. The theme, notice dismissal, and performance estimates use localStorage. The **Delete saved** control also removes the currently selected conversation. In browsers that support the File System Access API, **Remember this file on this device** saves a local file reference in browser storage, not a copy of the model; reopening it may require granting file access again. The standard file picker and drag-and-drop continue to work in other browsers.
+You can stop a response, export a conversation as Markdown, and revisit completed conversations from **Previous chats**. Use **Backup chats** to export all saved conversations as a versioned JSON file, then **Import chats** to restore it in this or another browser. Import validates the backup, does not overwrite existing chats, and keeps chat data local; handle backup files as private because they contain your conversation text. Chat history is stored locally in IndexedDB (not cookies) to avoid cookie size limits; it stays in this browser on this device and is not synced or sent to a server. The theme, notice dismissal, and performance estimates use localStorage. The **Delete saved** control also removes the currently selected conversation. In browsers that support the File System Access API, **Remember this file on this device** saves a local file reference in browser storage, not a copy of the model; reopening it may require granting file access again. The standard file picker and drag-and-drop continue to work in other browsers.
 
 Use a current Safari, Chrome, Edge, or Firefox release on desktop or mobile. CPU WebAssembly is the fallback when WebGPU is unavailable. Browsers or hosting environments that do not enable cross-origin isolation will run single-threaded WebAssembly; the app reports this and keeps model loading/chat available. Performance and maximum usable model size still depend on device memory and browser limits, so support cannot be guaranteed for every device or OS.
 
-The **Models** page has searchable filters for model family, approximate Q4 download size, and task. It includes lightweight and larger Qwen, Llama, Gemma, Phi, DeepSeek, and Mistral options, including Qwen3 14B for deeper analysis of sources you provide. Local models do not browse the web, and the 14B model requires substantial free memory. Model links search Hugging Face for the named GGUF model so you can choose an available repository and quantization.
+The **Models** page has searchable filters for model family, approximate Q4 download size, and task. It includes lightweight and larger Qwen, Llama, Gemma, Phi, DeepSeek, and Mistral options, including Qwen3 14B for deeper analysis of sources you provide. Cards show parameter count, an approximate Q4_K_M download size, the 3,072-token Localy context, and a conservative free-memory planning hint; actual requirements depend on browser, runtime, context, and quantization. Local models do not browse the web, and the 14B model requires substantial free memory. Model links open Hugging Face results filtered to GGUF and ordered by downloads. Check the selected repository’s model card and license before downloading; third-party GGUF publishers may have different terms.
 
 ## Deploy to GitHub Pages
 
@@ -47,4 +47,9 @@ The site must be opened over HTTPS or localhost for browser features such as Web
 ```sh
 npm test
 npm run build
+npm run check:bundle
+npx playwright install chromium firefox
+npm run test:e2e
 ```
+
+The Playwright suite runs the actual app with inference replaced by a deterministic test runtime. It covers core chat/catalog interactions and checks the pages for WCAG 2.1 A/AA accessibility violations in Chromium and Firefox. Bundle checks enforce compressed JavaScript/CSS and raw WebAssembly size budgets in CI.

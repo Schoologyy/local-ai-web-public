@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MODEL_CATALOG,
   getHuggingFaceSearchUrl,
+  getModelResourceEstimate,
   matchesModelCatalogEntry,
 } from '../src/model-catalog.js';
 
@@ -58,6 +59,9 @@ describe('getHuggingFaceSearchUrl', () => {
     expect(url.origin).toBe('https://huggingface.co');
     expect(url.pathname).toBe('/models');
     expect(url.searchParams.get('search')).toBe('Qwen3 4B Thinking GGUF');
+    expect(url.searchParams.get('filter')).toBe('gguf');
+    expect(url.searchParams.get('sort')).toBe('downloads');
+    expect(url.searchParams.get('direction')).toBe('-1');
   });
 });
 
@@ -86,5 +90,23 @@ describe('matchesModelCatalogEntry', () => {
       size: 'large',
       task: 'coding',
     })).toBe(false);
+  });
+});
+
+describe('getModelResourceEstimate', () => {
+  it('reports model size, parameter count, and a conservative free-memory target', () => {
+    const model = MODEL_CATALOG.find((entry) => entry.name === 'Qwen4 35B-A3B');
+    expect(getModelResourceEstimate(model)).toEqual({
+      parameters: '35B',
+      quantization: 'Q4_K_M',
+      contextTokens: 3072,
+      approximateDownloadGb: 22,
+      estimatedFreeRamGb: 34,
+    });
+  });
+
+  it('fails clearly when catalog metadata cannot support an estimate', () => {
+    expect(() => getModelResourceEstimate({ name: 'unknown', approximateSize: 'not available' }))
+      .toThrow('Missing size or parameter metadata');
   });
 });

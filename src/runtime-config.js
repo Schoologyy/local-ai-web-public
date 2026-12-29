@@ -1,0 +1,1 @@
+export const MODEL_CONTEXT_TOKENS = 3072;
