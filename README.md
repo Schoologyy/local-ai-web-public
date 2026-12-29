@@ -1,8 +1,8 @@
-# Locly
+# Locoly
 
 A static, GitHub Pages-ready chat interface for loading and running a GGUF model in your browser with [wllama](https://github.com/ngxson/wllama). The model file is read locally by the browser and is not uploaded. The `.bat` and `.exe` files shown in the reference image are not needed or executed.
 
-**Your local AI studio.** Locly runs GGUF models on your device. The homepage includes original vector artwork and a light/dark theme toggle that remembers your choice across pages. **Contact**, **Privacy**, and **Terms** links are available at the bottom of the pages. A dismissible cookie and browser-storage notice explains the site’s local storage; Locly does not use tracking cookies.
+**Your local AI studio.** Locoly runs GGUF models on your device. The homepage includes original vector artwork and a light/dark theme toggle that remembers your choice across pages. **Contact**, **Privacy**, and **Terms** links are available at the bottom of the pages. A dismissible cookie and browser-storage notice explains the site’s local storage; Locoly does not use tracking cookies.
 
 ## Run locally
 
