@@ -14,7 +14,7 @@ function showCookieNotice() {
   notice.innerHTML = `
     <div class="cookie-notice-copy">
       <strong id="cookie-notice-title">Cookies &amp; browser storage</strong>
-      <p>We don’t use tracking cookies. Mote AI uses browser storage for chats and preferences. <a href="./privacy.html">Read the Privacy Policy</a>.</p>
+      <p>We don’t use tracking cookies. Locly uses browser storage for chats and preferences. <a href="./privacy.html">Read the Privacy Policy</a>.</p>
     </div>
     <button class="cookie-notice-dismiss" type="button">Got it</button>
   `;
